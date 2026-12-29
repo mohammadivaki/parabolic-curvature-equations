@@ -1,0 +1,199 @@
+paper:
+  title: "Parabolic approaches to curvature equations"
+  authors:
+    - "Paul Bryan"
+    - "Mohammad N. Ivaki"
+    - "Julian Scheuer"
+  journal: "Nonlinear Analysis"
+  volume: 203
+  article_number: "112174"
+  year: 2021
+  doi: "10.1016/j.na.2020.112174"
+  version_formalized: "Journal article (2021), 24 pages"
+
+formalization:
+  lean_version: "leanprover/lean4:v4.37.0"
+  christoffel_minkowski_flows_rev: "e518bbe000a462e6dac9d06202b9f852d061632e"
+  paperlib_rev: "a83cc06f548cf3e81555fba2de928e8d66fbe8e5"
+  tauceti_rev: "8da081f38942c3b2b4930ac863f772106d6ef9d8"
+  mathlib_rev: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+  library: "ParabolicCurvature"
+  library_modules: 362
+  source_lines: 38901
+  declaration_entries: 5750
+  theorem_declarations: 4144
+  identical_repetitions: 47
+  runtime_implementations: 3
+  kernel_replayed: 5700
+  main_proofs_traced: 34
+  proof_dependencies_checked: 355
+  sorry_count: 0
+  admit_count: 0
+  custom_axioms: []
+  axioms_used:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  verification_command: "lake build ParabolicCurvature && lake env lean Verify.lean && lake env lean --run Replay.lean"
+
+results:
+  - paper_ref: "Definition 2.1 and Assumption 2.2, support functions"
+    declarations:
+      - "ParabolicCurvature.Analysis.Polar.spherical_support"
+      - "ParabolicCurvature.Analysis.Polar.hyperbolic_support"
+      - "ParabolicCurvature.Analysis.Polar.lorentzian_support"
+    file: "ParabolicCurvature/CurvedQuadrics.lean"
+  - paper_ref: "Barriers in (2.2)"
+    declarations:
+      - "ParabolicCurvature.Analysis.RadialEquation.barriers_sphere"
+      - "ParabolicCurvature.Analysis.RadialEquation.barriers_hyperbolic"
+      - "ParabolicCurvature.Analysis.RadialEquation.barriers_deSitter"
+    file: "ParabolicCurvature/CurvedBarriers.lean"
+  - paper_ref: "Assumption 3.1(i)–(ii)"
+    declarations:
+      - "ParabolicCurvature.Assumption31i"
+      - "ParabolicCurvature.Assumption31ii"
+    file: "ParabolicCurvature/StructureDefs.lean"
+  - paper_ref: "Assumption 3.1(iii)–(iv)"
+    declarations:
+      - "ParabolicCurvature.Assumption31iii"
+      - "ParabolicCurvature.Assumption31iv"
+      - "ParabolicCurvature.Assumption31iv.inverse_properties"
+    file: "ParabolicCurvature/CurvatureDeSitter.lean"
+  - paper_ref: "Theorem 3.2, Euclidean space"
+    declarations:
+      - "ParabolicCurvature.theorem_3_2_euclidean"
+    file: "ParabolicCurvature/EuclideanTheorems.lean"
+  - paper_ref: "Theorem 3.2, sphere, hyperbolic space and de Sitter space"
+    declarations:
+      - "ParabolicCurvature.theorem_3_2_sphere"
+      - "ParabolicCurvature.theorem_3_2_hyperbolic"
+      - "ParabolicCurvature.theorem_3_2_deSitter"
+    file: "ParabolicCurvature/CurvedTheorems.lean"
+  - paper_ref: "Theorem 3.2, normal motions in radial coordinates"
+    declarations:
+      - "ParabolicCurvature.Analysis.Polar.Motion.Unique"
+      - "ParabolicCurvature.Analysis.Polar.NormalConclusion"
+      - "ParabolicCurvature.Analysis.Polar.EvolutionResult.with_labels"
+    file: "ParabolicCurvature/CurvedConclusion.lean"
+  - paper_ref: "Corollary 3.4"
+    declarations:
+      - "ParabolicCurvature.positionConvex"
+      - "ParabolicCurvature.corollary_3_4"
+    file: "ParabolicCurvature/Corollaries.lean"
+  - paper_ref: "Corollary 3.5, (3.4) and (3.5)"
+    declarations:
+      - "ParabolicCurvature.corollary_3_5_dual"
+      - "ParabolicCurvature.corollary_3_5_lp"
+    file: "ParabolicCurvature/Corollaries.lean"
+  - paper_ref: "Corollary 3.6, spherical barriers"
+    declarations:
+      - "ParabolicCurvature.sphericalPower_data"
+    file: "ParabolicCurvature/Spherical.lean"
+  - paper_ref: "Corollary 3.6"
+    declarations:
+      - "ParabolicCurvature.corollary_3_6"
+    file: "ParabolicCurvature/CurvedTheorems.lean"
+  - paper_ref: "Theorem 3.7"
+    declarations:
+      - "ParabolicCurvature.theorem_3_7"
+    file: "ParabolicCurvature/EuclideanTheorems.lean"
+  - paper_ref: "Assumption 3.9"
+    declarations:
+      - "ParabolicCurvature.Assumption39"
+    file: "ParabolicCurvature/DirectStructure.lean"
+  - paper_ref: "Remark 3.10, completion of the square"
+    declarations:
+      - "ParabolicCurvature.Latitude.square_identity"
+    file: "ParabolicCurvature/LatitudeIntegral.lean"
+  - paper_ref: "Remark 3.10, strong minimum principle"
+    declarations:
+      - "ParabolicCurvature.Latitude.strong_minimum"
+    file: "ParabolicCurvature/LatitudeMinimum.lean"
+  - paper_ref: "Remark 3.10"
+    declarations:
+      - "ParabolicCurvature.Latitude.remark_3_10"
+    file: "ParabolicCurvature/Latitude.lean"
+  - paper_ref: "Theorem 3.13"
+    declarations:
+      - "ParabolicCurvature.theorem_3_13"
+    file: "ParabolicCurvature/EuclideanTheorems.lean"
+  - paper_ref: "Lemma 3.14"
+    declarations:
+      - "ParabolicCurvature.lemma_3_14_contraction"
+      - "ParabolicCurvature.lemma_3_14"
+      - "ParabolicCurvature.lemma_3_14_normalized"
+    file: "ParabolicCurvature/Quotient.lean"
+  - paper_ref: "Remark 3.15"
+    declarations:
+      - "ParabolicCurvature.Analysis.remark_3_15"
+    file: "ParabolicCurvature/Direct.lean"
+  - paper_ref: "Theorem 3.16, condition (3.10)"
+    declarations:
+      - "ParabolicCurvature.Evolution.HyperbolicTest"
+    file: "ParabolicCurvature/DeSitterTest.lean"
+  - paper_ref: "Theorem 3.16"
+    declarations:
+      - "ParabolicCurvature.theorem_3_16"
+    file: "ParabolicCurvature/DeSitterTheorem.lean"
+  - paper_ref: "Lemma 4.1"
+    declarations:
+      - "ParabolicCurvature.Evolution.lemma_4_1"
+    file: "ParabolicCurvature/EvolutionSpeed.lean"
+  - paper_ref: "Lemma 4.2"
+    declarations:
+      - "ParabolicCurvature.Evolution.lemma_4_2"
+    file: "ParabolicCurvature/EvolutionShape.lean"
+  - paper_ref: "Lemma 4.3"
+    declarations:
+      - "ParabolicCurvature.Evolution.lemma_4_3"
+    file: "ParabolicCurvature/Evolution.lean"
+  - paper_ref: "Lemma 4.4"
+    declarations:
+      - "ParabolicCurvature.Evolution.lemma_4_4"
+    file: "ParabolicCurvature/EvolutionSpeed.lean"
+  - paper_ref: "Lemma 5.1(i)"
+    declarations:
+      - "ParabolicCurvature.lemma_5_1_i"
+      - "ParabolicCurvature.lemma_5_1_i_weighted"
+      - "ParabolicCurvature.lemma_5_1_i_strict"
+    file: "ParabolicCurvature/Gradient.lean"
+  - paper_ref: "Lemma 5.1(ii)"
+    declarations:
+      - "ParabolicCurvature.lemma_5_1_ii"
+    file: "ParabolicCurvature/NormalBounds.lean"
+  - paper_ref: "Lemma 5.2"
+    declarations:
+      - "ParabolicCurvature.Evolution.Slab.lemma_5_2_nonpos"
+      - "ParabolicCurvature.Evolution.Slab.lemma_5_2_sphere"
+      - "ParabolicCurvature.Evolution.Slab.lemma_5_2_deSitter"
+    file: "ParabolicCurvature/EvolutionGlobal.lean"
+  - paper_ref: "Section 5.1, the dual flow on p. 19"
+    declarations:
+      - "ParabolicCurvature.Analysis.Polar.radial_duality"
+    file: "ParabolicCurvature/PolarDuality.lean"
+  - paper_ref: "Section 5.1, higher derivatives of the radial graph"
+    declarations:
+      - "ParabolicCurvature.Analysis.Polar.Recovery.recover_jets"
+    file: "ParabolicCurvature/PolarRecovery.lean"
+  - paper_ref: "Section 5.1, convergence in the initial parametrization"
+    declarations:
+      - "ParabolicCurvature.Analysis.Polar.Motion.label_embedding"
+    file: "ParabolicCurvature/CurvedLabelEmbedding.lean"
+  - paper_ref: "Lemma 5.3"
+    declarations:
+      - "ParabolicCurvature.lemma_5_3"
+      - "ParabolicCurvature.lemma_5_3_expanded"
+    file: "ParabolicCurvature/PowerHessian.lean"
+  - paper_ref: "Equation (5.6)"
+    declarations:
+      - "ParabolicCurvature.Evolution.equation_5_6"
+    file: "ParabolicCurvature/EvolutionTop.lean"
+  - paper_ref: "Section 5.3, the two barriers"
+    declarations:
+      - "ParabolicCurvature.theorem_3_16_barriers"
+    file: "ParabolicCurvature/DeSitterExistence.lean"
+  - paper_ref: "Section 5.3, curvature estimates"
+    declarations:
+      - "ParabolicCurvature.Evolution.Slab.round_estimate_3_16"
+    file: "ParabolicCurvature/DeSitterEstimate.lean"
