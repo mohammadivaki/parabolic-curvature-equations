@@ -1,0 +1,277 @@
+import ParabolicCurvature
+
+/-!
+Run `lake build` and then `lake env lean Verify.lean` in the project directory.
+The audit covers every declaration from the modules in `ParabolicCurvature`, including
+private declarations. The dependency checks below are separate from the axiom audit.
+-/
+
+open Lean
+
+private def sourceModules : IO NameSet := do
+  let mut modules : NameSet := {}
+  unless ← System.FilePath.pathExists "ParabolicCurvature.lean" do
+    throw <| IO.userError "Run Verify.lean in the project directory."
+  modules := modules.insert `ParabolicCurvature
+  for path in (← System.FilePath.walkDir "ParabolicCurvature") do
+    if path.extension == some "lean" then
+      let stem := String.intercalate "." (path.withExtension "").components
+      modules := modules.insert stem.toName
+  return modules
+
+private def isProjectModule (m : Name) : Bool :=
+  (`ParabolicCurvature).isPrefixOf m
+
+private def inProject (env : Environment) (n : Name) : Bool :=
+  match env.getModuleIdxFor? n with
+  | none => false
+  | some i => isProjectModule env.header.moduleNames[i.toNat]!
+
+private def standardAxioms : List Name := [`propext, `Classical.choice, `Quot.sound]
+
+/- Lean generates runtime implementations for recursive definitions and for
+   constructor indices. The audit checks their axiom dependencies too. -/
+private def isRuntimeImpl (env : Environment) (ci : ConstantInfo) : Bool := Id.run do
+  let .defnInfo d := ci | return false
+  if let some p := Compiler.isUnsafeRecName? d.name then
+    let some original := env.find? p | return false
+    return ci.isPartial && !original.isUnsafe && !original.isPartial
+  let .str p "_impl" := d.name | return false
+  return ci.isUnsafe && (isCtorIdxCore? env p).isSome && Compiler.getImplementedBy? env p == some d.name &&
+    d.value.getUsedConstants.contains `getObjTagNat
+
+run_cmd do
+  let env ← getEnv
+  let sources ← sourceModules
+  let mut decls : Nat := 0
+  let mut thms : Nat := 0
+  let mut modules : Nat := 0
+  let mut used : NameSet := {}
+  for m in env.header.moduleNames do
+    unless isProjectModule m do continue
+    unless sources.contains m do throwError "Imported module {m} has no source"
+    let some i := env.getModuleIdx? m | throwError "Missing module {m}"
+    modules := modules + 1
+    for ci in env.header.moduleData[i.toNat]!.constants do
+      let n := ci.name
+      if let .axiomInfo _ := ci then throwError "Project axiom {n}"
+      if ci.isUnsafe || ci.isPartial then
+        unless isRuntimeImpl env ci do throwError "Unsafe or partial declaration {n}"
+        logInfo m!"Lean generated the runtime implementation {n}."
+      if ci.type.hasSorry || (ci.value? true).any Expr.hasSorry then
+        throwError "Incomplete declaration {n}"
+      for ax in (← collectAxioms n) do
+        unless standardAxioms.contains ax do throwError "Unexpected axiom {ax} in {n}"
+        used := used.insert ax
+      decls := decls + 1
+      if ci.isTheorem then thms := thms + 1
+  unless thms > 0 do throwError "No theorems found"
+  logInfo m!"Checked {decls} declarations, including {thms} theorems, in {modules} modules."
+  logInfo m!"Axioms used by the library: {used.toList}"
+  for m in sources do
+    unless (env.getModuleIdx? m).isSome do logError m!"Source module {m} was not imported"
+
+/- Trace bodies separately. A theorem mentioned only in the type of another
+declaration does not count as a proof of an intermediate step. -/
+private partial def proofTerms (env : Environment) (n : Name)
+    (seen : NameSet := {}) : NameSet := Id.run do
+  if seen.contains n || !inProject env n then return seen
+  let some ci := env.find? n | return seen
+  let mut result := seen.insert n
+  if let some term := ci.value? true then
+    for d in term.getUsedConstants do
+      result := proofTerms env d result
+  return result
+
+private def proofPaths : List (Name × List Name) := [
+  (`ParabolicCurvature.corollary_3_4, [
+    `ParabolicCurvature.prescribed_measure,
+    `ParabolicCurvature.root_annulus,
+    `ParabolicCurvature.Analysis.theorem_3_2_euclidean,
+    `ParabolicCurvature.Analysis.angular_extended_root,
+    `ParabolicCurvature.Evolution.root_matrixSpeed]),
+  (`ParabolicCurvature.corollary_3_5_dual, [
+    `ParabolicCurvature.normal_measure,
+    `ParabolicCurvature.prescribed_measure,
+    `ParabolicCurvature.norm_power_positive,
+    `ParabolicCurvature.Analysis.theorem_3_2_euclidean]),
+  (`ParabolicCurvature.corollary_3_5_lp, [
+    `ParabolicCurvature.normal_measure,
+    `ParabolicCurvature.prescribed_measure,
+    `ParabolicCurvature.norm_power_positive,
+    `ParabolicCurvature.Analysis.theorem_3_2_euclidean]),
+  (`ParabolicCurvature.Analysis.theorem_3_2_euclidean, [
+    `ParabolicCurvature.Analysis.graph_charts,
+    `ParabolicCurvature.Analysis.NormalMotion.graph_patch_of_motion,
+    `ParabolicCurvature.Analysis.GraphPatch.frame,
+    `ParabolicCurvature.Analysis.GraphPatch.motion_law,
+    `ParabolicCurvature.Analysis.exists_patch,
+    `ParabolicCurvature.Analysis.radii_continuous,
+    `ParabolicCurvature.Analysis.Realization.control,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2,
+    `ParabolicCurvature.Evolution.Slab.lemma_5_2_nonpos,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.lemma_4_3,
+    `ParabolicCurvature.Evolution.Curvature.inequality_5_1,
+    `ParabolicCurvature.Analysis.radial_convergence,
+    `ParabolicCurvature.Analysis.Ray.radial_time,
+    `ParabolicCurvature.Analysis.Ray.radius_integral,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.Analysis.global_existence,
+    `ParabolicCurvature.Analysis.estimates_of_compact,
+    `ParabolicCurvature.Analysis.SpectralRepresents.hessian_concave]),
+  (`ParabolicCurvature.Analysis.theorem_3_2_motion_of_schwarz, [
+    `ParabolicCurvature.Analysis.theorem_3_2_motion_smooth,
+    `ParabolicCurvature.Analysis.NormalMotion.unique,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.SchwarzFactorization.spectralLift]),
+  (`ParabolicCurvature.Analysis.theorem_3_7_root, [
+    `ParabolicCurvature.Analysis.theorem_3_7,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_7,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays]),
+  (`ParabolicCurvature.Analysis.theorem_3_13_ratio, [
+    `ParabolicCurvature.Analysis.theorem_3_13,
+    `ParabolicCurvature.lemma_3_14,
+    `ParabolicCurvature.normalizedRatio_structure,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_13,
+    `ParabolicCurvature.lemma_5_3,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays]),
+  (`ParabolicCurvature.Evolution.Slab.round_estimate_3_16, [
+    `ParabolicCurvature.Evolution.HyperbolicTest.barriers,
+    `ParabolicCurvature.deSitter_barriers,
+    `ParabolicCurvature.Evolution.Slab.deSitter_uniform,
+    `ParabolicCurvature.Evolution.Slab.estimate_3_16,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.lemma_4_3,
+    `ParabolicCurvature.Evolution.logTest_max_iff,
+    `ParabolicCurvature.lemma_5_3]),
+  (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere, [
+    `ParabolicCurvature.Evolution.Slab.lemma_5_2_sphere,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.lemma_4_3,
+    `ParabolicCurvature.Evolution.logTest_max_iff]),
+  (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic, [
+    `ParabolicCurvature.Evolution.Slab.lemma_5_2_nonpos,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.lemma_4_3,
+    `ParabolicCurvature.Evolution.HyperbolicMotion.geodesic_hessian]),
+  (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter, [
+    `ParabolicCurvature.Evolution.Slab.lemma_5_2_deSitter,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.lemma_4_3,
+    `ParabolicCurvature.Evolution.logTest_max_iff]),
+  (`ParabolicCurvature.Analysis.RadialEquation.continuation, [
+    `ParabolicCurvature.Analysis.RadialEquation.estimates,
+    `ParabolicCurvature.Analysis.RadialEquation.annulus,
+    `ParabolicCurvature.Analysis.RadialEquation.improper_integral,
+    `ParabolicCurvature.Analysis.global_existence]),
+  (`ParabolicCurvature.Analysis.theorem_3_2_sphere, [
+    `ParabolicCurvature.Analysis.Polar.evolve,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Analysis.Polar.graph_limit,
+    `ParabolicCurvature.Analysis.Polar.normal_limit,
+    `ParabolicCurvature.Analysis.Polar.finite_motion,
+    `ParabolicCurvature.Analysis.RadialEquation.continuation,
+    `ParabolicCurvature.Analysis.RadialEquation.barriers_sphere,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere]),
+  (`ParabolicCurvature.Analysis.theorem_3_2_hyperbolic, [
+    `ParabolicCurvature.Analysis.Polar.evolve,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Analysis.Polar.graph_limit,
+    `ParabolicCurvature.Analysis.Polar.normal_limit,
+    `ParabolicCurvature.Analysis.Polar.finite_motion,
+    `ParabolicCurvature.Analysis.RadialEquation.continuation,
+    `ParabolicCurvature.Analysis.RadialEquation.barriers_hyperbolic,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic]),
+  (`ParabolicCurvature.Analysis.theorem_3_2_deSitter, [
+    `ParabolicCurvature.Analysis.Polar.evolve,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Analysis.Polar.graph_limit,
+    `ParabolicCurvature.Analysis.Polar.normal_limit,
+    `ParabolicCurvature.Analysis.Polar.finite_motion,
+    `ParabolicCurvature.Analysis.RadialEquation.continuation,
+    `ParabolicCurvature.Analysis.RadialEquation.barriers_deSitter,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter]),
+  (`ParabolicCurvature.Analysis.corollary_3_6, [
+    `ParabolicCurvature.Analysis.theorem_3_2_sphere,
+    `ParabolicCurvature.sphericalPower_data,
+    `ParabolicCurvature.sphere_barriers,
+    `ParabolicCurvature.Analysis.SphereGraph.equation]),
+  (`ParabolicCurvature.theorem_3_16_of_radial, [
+    `ParabolicCurvature.theorem_3_16_barriers,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_16,
+    `ParabolicCurvature.Analysis.RadialEquation.PowerCoordinates.solve,
+    `ParabolicCurvature.Analysis.RadialEquation.barriers_power,
+    `ParabolicCurvature.Analysis.RadialEquation.continuation_power_concave,
+    `ParabolicCurvature.Analysis.Polar.finite_motion,
+    `ParabolicCurvature.Analysis.Polar.deSitterSurface,
+    `ParabolicCurvature.Analysis.RadialEquation.PowerMatrices.concave]),
+  (`ParabolicCurvature.Latitude.remark_3_10, [
+    `ParabolicCurvature.Latitude.meridional_test,
+    `ParabolicCurvature.Latitude.power_firey,
+    `ParabolicCurvature.Latitude.strong_minimum,
+    `ParabolicCurvature.Latitude.square_identity,
+    `ParabolicCurvature.Latitude.complete_square,
+    `ParabolicCurvature.Latitude.Rotational.identity,
+    `ParabolicCurvature.Latitude.moment_derivative,
+    `ParabolicCurvature.Latitude.excludes_zero]),
+  (`ParabolicCurvature.symmetric_factorization, [
+    `ParabolicCurvature.Invariants.global_factor,
+    `ParabolicCurvature.Invariants.compact_factor,
+    `ParabolicCurvature.Invariants.inversion,
+    `ParabolicCurvature.Invariants.estimate,
+    `ParabolicCurvature.Invariants.approx,
+    `ParabolicCurvature.Invariants.tail,
+    `ParabolicCurvature.Invariants.extend,
+    `ParabolicCurvature.Invariants.roots_bound]),
+  (`ParabolicCurvature.theorem_3_2_euclidean, [
+    `ParabolicCurvature.symmetric_factorization,
+    `ParabolicCurvature.Analysis.PrescribedAnnulus.reciprocal,
+    `ParabolicCurvature.Analysis.theorem_3_2_motion_of_lift,
+    `ParabolicCurvature.Analysis.NormalMotion.unique,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2]),
+  (`ParabolicCurvature.theorem_3_7, [
+    `ParabolicCurvature.symmetric_factorization,
+    `ParabolicCurvature.Analysis.theorem_3_7,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_7,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays]),
+  (`ParabolicCurvature.theorem_3_13, [
+    `ParabolicCurvature.symmetric_factorization,
+    `ParabolicCurvature.Analysis.theorem_3_13,
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_13,
+    `ParabolicCurvature.lemma_5_3,
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays])]
+
+run_cmd do
+  let env ← getEnv
+  for (target, paths) in proofPaths do
+    let proof := proofTerms env target
+    for intermediate in paths do
+      unless proof.contains intermediate do
+        logError m!"Missing proof dependency {intermediate} in {target}"
+    logInfo m!"Checked {paths.length} proof dependencies of {target}."
+
+#print axioms ParabolicCurvature.corollary_3_4
+#print axioms ParabolicCurvature.corollary_3_5_dual
+#print axioms ParabolicCurvature.corollary_3_5_lp
+#print axioms ParabolicCurvature.Analysis.theorem_3_2_euclidean
+#print axioms ParabolicCurvature.Analysis.theorem_3_2_motion_of_schwarz
+#print axioms ParabolicCurvature.Analysis.theorem_3_7_root
+#print axioms ParabolicCurvature.Analysis.theorem_3_13_ratio
+#print axioms ParabolicCurvature.Evolution.Slab.round_estimate_3_16
+#print axioms ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere
+#print axioms ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic
+#print axioms ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter
+#print axioms ParabolicCurvature.Analysis.RadialEquation.continuation
+#print axioms ParabolicCurvature.Analysis.theorem_3_2_sphere
+#print axioms ParabolicCurvature.Analysis.theorem_3_2_hyperbolic
+#print axioms ParabolicCurvature.Analysis.theorem_3_2_deSitter
+#print axioms ParabolicCurvature.Analysis.corollary_3_6
+#print axioms ParabolicCurvature.theorem_3_16_of_radial
+#print axioms ParabolicCurvature.Latitude.remark_3_10
+#print axioms ParabolicCurvature.symmetric_factorization
+#print axioms ParabolicCurvature.theorem_3_2_euclidean
+#print axioms ParabolicCurvature.theorem_3_7
+#print axioms ParabolicCurvature.theorem_3_13
