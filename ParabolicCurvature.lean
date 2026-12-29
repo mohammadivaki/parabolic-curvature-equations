@@ -1,9 +1,11 @@
 import ParabolicCurvature.Corollaries
 import ParabolicCurvature.Critical
 import ParabolicCurvature.Curvature
+import ParabolicCurvature.CurvedTheorems
 import ParabolicCurvature.DatumRoot
-import ParabolicCurvature.DeSitterExistence
+import ParabolicCurvature.DeSitterTheorem
 import ParabolicCurvature.Direct
+import ParabolicCurvature.DualSupportStrict
 import ParabolicCurvature.EuclideanTheorems
 import ParabolicCurvature.Latitude
 import ParabolicCurvature.LorentzFlow

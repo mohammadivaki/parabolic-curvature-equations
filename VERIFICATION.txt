@@ -4,14 +4,15 @@ Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8
 Lake version 5.0.0-src+8ace68f (Lean version 4.37.0)
 
 $ lake build
-Build completed successfully (12705 jobs).
+Build completed successfully (12885 jobs).
 
 $ lake env lean Verify.lean
 Lean generated the runtime implementation ParabolicCurvature.Analysis.Law.ctorIdx._impl.
-Lean generated the runtime implementation ParabolicCurvature.Analysis.CurvedLaw.ctorIdx._impl.
 Lean generated the runtime implementation ParabolicCurvature.Invariants.factor._unsafe_rec.
-Checked 4439 declarations, including 3085 theorems, in 272 modules.
+Lean generated the runtime implementation ParabolicCurvature.Analysis.CurvedLaw.ctorIdx._impl.
+Checked 5750 declarations, including 4144 theorems, in 362 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
+Checked binder counts and explicit hypotheses of 11 main statements.
 Checked 5 proof dependencies of ParabolicCurvature.corollary_3_4.
 Checked 4 proof dependencies of ParabolicCurvature.corollary_3_5_dual.
 Checked 4 proof dependencies of ParabolicCurvature.corollary_3_5_lp.
@@ -41,6 +42,11 @@ Checked 2 proof dependencies of ParabolicCurvature.Latitude.Rotational.firey_ii.
 Checked 3 proof dependencies of ParabolicCurvature.Evolution.equation_5_6.
 Checked 2 proof dependencies of ParabolicCurvature.lemma_5_1_i.
 Checked 4 proof dependencies of ParabolicCurvature.lemma_5_3.
+Checked 11 proof dependencies of ParabolicCurvature.theorem_3_16.
+Checked 30 proof dependencies of ParabolicCurvature.theorem_3_2_sphere.
+Checked 30 proof dependencies of ParabolicCurvature.theorem_3_2_hyperbolic.
+Checked 30 proof dependencies of ParabolicCurvature.theorem_3_2_deSitter.
+Checked 6 proof dependencies of ParabolicCurvature.corollary_3_6.
 'ParabolicCurvature.corollary_3_4' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.corollary_3_5_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.corollary_3_5_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -74,10 +80,15 @@ Checked 4 proof dependencies of ParabolicCurvature.lemma_5_3.
 'ParabolicCurvature.Evolution.equation_5_6' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.lemma_5_1_i' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.lemma_5_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.theorem_3_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.theorem_3_2_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.theorem_3_2_hyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.theorem_3_2_deSitter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.corollary_3_6' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 $ lake env lean --run Replay.lean
-Found 40 repeated entries with identical declarations.
+Found 47 repeated entries with identical declarations.
 Declarations identical to external imports: 0.
-Replaying 272 modules over 92 direct external imports.
-Kernel replay passed for 4396 declarations.
+Replaying 362 modules over 93 direct external imports.
+Kernel replay passed for 5700 declarations.
 Lean omitted 3 runtime implementations.

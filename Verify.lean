@@ -83,6 +83,48 @@ private partial def proofTerms (env : Environment) (n : Name)
       result := proofTerms env d result
   return result
 
+/- Guard the number of binders and the heads of the explicit hypotheses.
+In particular, the curved results cannot acquire a model as an extra argument. -/
+private partial def theoremInputs : Expr → Nat × List Name
+  | .forallE _ d b bi =>
+      let (k, ds) := theoremInputs b
+      (k + 1, if bi.isExplicit then (d.getAppFn.constName?.getD .anonymous) :: ds else ds)
+  | _ => (0, [])
+
+private def mainStatements : List (Name × Nat × List Name) := [
+  (`ParabolicCurvature.theorem_3_2_euclidean, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31ii, `ParabolicCurvature.Analysis.PrescribedAnnulus]),
+  (`ParabolicCurvature.theorem_3_2_sphere, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31iii, `ParabolicCurvature.SphericalData]),
+  (`ParabolicCurvature.theorem_3_2_hyperbolic, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31ii, `ParabolicCurvature.HyperbolicData]),
+  (`ParabolicCurvature.theorem_3_2_deSitter, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31iv, `ParabolicCurvature.DeSitterData]),
+  (`ParabolicCurvature.corollary_3_4, 9,
+    [`LE.le, `LE.le, `LT.lt, `ParabolicCurvature.PositiveSmooth, `ParabolicCurvature.positionConvex]),
+  (`ParabolicCurvature.corollary_3_5_dual, 8,
+    [`LE.le, `LE.le, `LT.lt, `ParabolicCurvature.PositiveSmooth]),
+  (`ParabolicCurvature.corollary_3_5_lp, 8,
+    [`LE.le, `LE.le, `LT.lt, `ParabolicCurvature.PositiveSmooth]),
+  (`ParabolicCurvature.corollary_3_6, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31iii, `LT.lt, `ParabolicCurvature.PositiveSmooth]),
+  (`ParabolicCurvature.theorem_3_7, 8,
+    [`ParabolicCurvature.Assumption31i, `ParabolicCurvature.Assumption31ii, `LT.lt, `ParabolicCurvature.PositiveSmooth]),
+  (`ParabolicCurvature.theorem_3_13, 8,
+    [`ParabolicCurvature.Assumption39, `LT.lt, `ParabolicCurvature.PositiveSmooth, `Or]),
+  (`ParabolicCurvature.theorem_3_16, 7,
+    [`ParabolicCurvature.Assumption39, `LT.lt, `ParabolicCurvature.Evolution.HyperbolicTest])]
+
+run_cmd do
+  let env ← getEnv
+  for (n, binders, heads) in mainStatements do
+    let some ci := env.find? n | throwError "Missing theorem {n}"
+    unless ci.isTheorem do throwError "{n} is not a theorem"
+    let actual := theoremInputs ci.type
+    unless actual == (binders, heads) do
+      throwError "Unexpected inputs to {n} {actual}"
+  logInfo m!"Checked binder counts and explicit hypotheses of {mainStatements.length} main statements."
+
 private def proofPaths : List (Name × List Name) := [
   (`ParabolicCurvature.corollary_3_4, [
     `ParabolicCurvature.prescribed_measure,
@@ -360,7 +402,119 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.young_mixed,
     `ParabolicCurvature.young_power,
     `ParabolicCurvature.power_DD,
-    `ParabolicCurvature.rpow_DD])]
+    `ParabolicCurvature.rpow_DD]),
+  (`ParabolicCurvature.theorem_3_16, [
+    `ParabolicCurvature.theorem_3_16_of_radial,
+    `ParabolicCurvature.deSitterPowerModel,
+    `ParabolicCurvature.Analysis.Polar.power_source,
+    `ParabolicCurvature.Analysis.Polar.power_matrices,
+    `ParabolicCurvature.Analysis.Polar.cosh_tilt_bound,
+    `ParabolicCurvature.Analysis.Polar.radial_parabolic,
+    `ParabolicCurvature.Analysis.Polar.radial_principal,
+    `ParabolicCurvature.Analysis.Polar.Quadric.second_form,
+    `ParabolicCurvature.Analysis.Polar.graphJets,
+    `ParabolicCurvature.Analysis.Polar.frames_deSitterPower,
+    `ParabolicCurvature.Analysis.RadialEquation.PowerCoordinates.solve]),
+  (`ParabolicCurvature.theorem_3_2_sphere, [
+    `ParabolicCurvature.Analysis.theorem_3_2_sphere,
+    `ParabolicCurvature.Analysis.Polar.FullDual.sphere,
+    `ParabolicCurvature.Analysis.Polar.full_dual,
+    `ParabolicCurvature.Analysis.Polar.radial_duality,
+    `ParabolicCurvature.Analysis.Polar.radial_parabolic,
+    `ParabolicCurvature.Analysis.Polar.radial_principal,
+    `ParabolicCurvature.Analysis.Polar.Quadric.second_form,
+    `ParabolicCurvature.Analysis.Polar.Projective.flow,
+    `ParabolicCurvature.Analysis.Polar.ratio_form,
+    `ParabolicCurvature.Analysis.Polar.ratio_strict,
+    `ParabolicCurvature.Analysis.Polar.dual_parabolic,
+    `ParabolicCurvature.Analysis.Polar.dual_concave,
+    `ParabolicCurvature.Analysis.Polar.dual_evaluate,
+    `ParabolicCurvature.Analysis.Polar.inverse_regular,
+    `ParabolicCurvature.Analysis.Polar.inverse_concavity,
+    `ParabolicCurvature.Analysis.Polar.exists_bounds,
+    `ParabolicCurvature.Analysis.Polar.Recovery.recover_jets,
+    `ParabolicCurvature.Analysis.Polar.frames_sphere,
+    `ParabolicCurvature.Analysis.Polar.Strip.sphere_representative,
+    `ParabolicCurvature.Analysis.RadialEquation.estimates,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.with_labels,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.unique_initial_embedding_finite,
+    `ParabolicCurvature.Analysis.Polar.Motion.original_limit,
+    `ParabolicCurvature.Analysis.Polar.Motion.speed,
+    `ParabolicCurvature.Analysis.Polar.Motion.flow_normalized,
+    `ParabolicCurvature.Analysis.Polar.Motion.label_embedding,
+    `ParabolicCurvature.Analysis.Polar.Motion.separate,
+    `ParabolicCurvature.Analysis.Polar.Motion.conformal_motion]),
+  (`ParabolicCurvature.theorem_3_2_hyperbolic, [
+    `ParabolicCurvature.Analysis.theorem_3_2_hyperbolic,
+    `ParabolicCurvature.Analysis.Polar.FullDual.hyperbolic_case,
+    `ParabolicCurvature.Analysis.Polar.full_dual,
+    `ParabolicCurvature.Analysis.Polar.radial_duality,
+    `ParabolicCurvature.Analysis.Polar.radial_parabolic,
+    `ParabolicCurvature.Analysis.Polar.radial_principal,
+    `ParabolicCurvature.Analysis.Polar.Quadric.second_form,
+    `ParabolicCurvature.Analysis.Polar.Projective.flow,
+    `ParabolicCurvature.Analysis.Polar.ratio_form,
+    `ParabolicCurvature.Analysis.Polar.ratio_strict,
+    `ParabolicCurvature.Analysis.Polar.dual_parabolic,
+    `ParabolicCurvature.Analysis.Polar.dual_concave,
+    `ParabolicCurvature.Analysis.Polar.dual_evaluate,
+    `ParabolicCurvature.Analysis.Polar.inverse_regular,
+    `ParabolicCurvature.Analysis.Polar.inverse_concavity,
+    `ParabolicCurvature.Analysis.Polar.exists_bounds,
+    `ParabolicCurvature.Analysis.Polar.Recovery.recover_jets,
+    `ParabolicCurvature.Analysis.Polar.frames_hyperbolic,
+    `ParabolicCurvature.Analysis.Polar.Strip.hyperbolic_representative,
+    `ParabolicCurvature.Analysis.RadialEquation.estimates,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.with_labels,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.unique_initial_embedding_finite,
+    `ParabolicCurvature.Analysis.Polar.Motion.original_limit,
+    `ParabolicCurvature.Analysis.Polar.Motion.speed,
+    `ParabolicCurvature.Analysis.Polar.Motion.flow_normalized,
+    `ParabolicCurvature.Analysis.Polar.Motion.label_embedding,
+    `ParabolicCurvature.Analysis.Polar.Motion.separate,
+    `ParabolicCurvature.Analysis.Polar.Motion.conformal_motion]),
+  (`ParabolicCurvature.theorem_3_2_deSitter, [
+    `ParabolicCurvature.Analysis.theorem_3_2_deSitter,
+    `ParabolicCurvature.Analysis.Polar.FullDual.deSitter_case,
+    `ParabolicCurvature.Analysis.Polar.full_dual,
+    `ParabolicCurvature.Analysis.Polar.radial_duality,
+    `ParabolicCurvature.Analysis.Polar.radial_parabolic,
+    `ParabolicCurvature.Analysis.Polar.radial_principal,
+    `ParabolicCurvature.Analysis.Polar.Quadric.second_form,
+    `ParabolicCurvature.Analysis.Polar.Projective.flow,
+    `ParabolicCurvature.Analysis.Polar.ratio_form,
+    `ParabolicCurvature.Analysis.Polar.ratio_strict,
+    `ParabolicCurvature.Analysis.Polar.dual_parabolic,
+    `ParabolicCurvature.Analysis.Polar.dual_concave,
+    `ParabolicCurvature.Analysis.Polar.dual_evaluate,
+    `ParabolicCurvature.Analysis.Polar.inverse_regular,
+    `ParabolicCurvature.Analysis.Polar.inverse_concavity,
+    `ParabolicCurvature.Analysis.Polar.exists_bounds,
+    `ParabolicCurvature.Analysis.Polar.Recovery.recover_jets,
+    `ParabolicCurvature.Analysis.Polar.frames_deSitter,
+    `ParabolicCurvature.Analysis.Polar.Strip.deSitter_representative,
+    `ParabolicCurvature.Analysis.RadialEquation.estimates,
+    `ParabolicCurvature.Analysis.Polar.Motion.unique,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.with_labels,
+    `ParabolicCurvature.Analysis.Polar.EvolutionResult.unique_initial_embedding_finite,
+    `ParabolicCurvature.Analysis.Polar.Motion.original_limit,
+    `ParabolicCurvature.Analysis.Polar.Motion.speed,
+    `ParabolicCurvature.Analysis.Polar.Motion.flow_normalized,
+    `ParabolicCurvature.Analysis.Polar.Motion.label_embedding,
+    `ParabolicCurvature.Analysis.Polar.Motion.separate,
+    `ParabolicCurvature.Analysis.Polar.Motion.conformal_motion]),
+  (`ParabolicCurvature.corollary_3_6, [
+    `ParabolicCurvature.theorem_3_2_sphere,
+    `ParabolicCurvature.Analysis.Polar.FullDual.sphere,
+    `ParabolicCurvature.Analysis.Polar.full_dual,
+    `ParabolicCurvature.Analysis.Polar.Strip.sphere_representative,
+    `ParabolicCurvature.Analysis.theorem_3_2_sphere,
+    `ParabolicCurvature.sphericalPower_data])]
 
 run_cmd do
   let env ← getEnv
@@ -402,3 +556,8 @@ run_cmd do
 #print axioms ParabolicCurvature.Evolution.equation_5_6
 #print axioms ParabolicCurvature.lemma_5_1_i
 #print axioms ParabolicCurvature.lemma_5_3
+#print axioms ParabolicCurvature.theorem_3_16
+#print axioms ParabolicCurvature.theorem_3_2_sphere
+#print axioms ParabolicCurvature.theorem_3_2_hyperbolic
+#print axioms ParabolicCurvature.theorem_3_2_deSitter
+#print axioms ParabolicCurvature.corollary_3_6
