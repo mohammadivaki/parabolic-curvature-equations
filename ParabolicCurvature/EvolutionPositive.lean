@@ -30,7 +30,7 @@ theorem weighted_bound (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hR : -δ * f.prime * f.tr -
       (velocity d f c.z + f.prime * f.value c.z) * c.B (c.N c.z) r.pole - driftTheta d ≤ M)
     (hδ : 0 < δ) (hd : 2*δ ≤ r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     traceB b c.z ≤ weightedConstant n a C M δ := by
   have hh : δ < r.theta c.z := by linarith
   have hB := trace_pos hb h.toFrame hk hn
@@ -73,7 +73,7 @@ theorem lemma_5_2_positive (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hφ : |d.value c.z| ≤ C)
     (hz : |c.B (c.N c.z) r.pole| ≤ C) (hg : |driftTheta d| ≤ C)
     (hδ : 0 < δ) (hd : 2*δ ≤ r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     traceB b c.z ≤ weightedConstant n a C (C^2 / (δ*τ) + C^2 + C) δ := by
   have hh := inverse_speed hΦ hp d
   have hv := (outer_inverse hΦ hp).2.1
@@ -106,7 +106,7 @@ theorem deSitter_lower (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hl : ∀ i, d.linearPart i ≤ C) (hc : ∀ i, d.constantPart i ≤ C)
     (hz : |d.value c.z * c.B (c.N c.z) r.pole| ≤ C) (hg : |driftTheta d| ≤ C)
     (hδ : 0 < δ) (hd : 2*δ ≤ r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     traceB b c.z ≤ weightedConstant n a C (2*C) δ := by
   obtain ⟨hv,pp,_⟩ := outer_identity hΦ
   have hB := trace_pos hb h.toFrame hk hn

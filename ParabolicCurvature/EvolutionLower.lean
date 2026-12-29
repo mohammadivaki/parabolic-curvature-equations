@@ -56,7 +56,7 @@ theorem lemma_5_2_sphere (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hφ : |d.value c.z| ≤ C)
     (hz : |c.B (c.N c.z) r.pole| ≤ C) (hg : |driftTheta d| ≤ C)
     (hδ : 0 < δ) (hd : 2*δ ≤ r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     traceB b c.z ≤ weightedConstant n a C (C^2 / (δ*n) + C^2 + C) δ := by
   have hn : 0 < n := by exact_mod_cast h₁.dimension_pos
   exact lemma_5_2_positive h hb hκ hn ha hC hK
@@ -77,7 +77,7 @@ theorem lemma_5_2_deSitter (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hφ : |d.value c.z| ≤ C)
     (hz : |c.B (c.N c.z) r.pole| ≤ C) (hg : |driftTheta d| ≤ C)
     (hδ : 0 < δ) (hd : 2*δ ≤ r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     traceB b c.z ≤ weightedConstant n a C (C^2 / (δ*traceFloor h₁ h₄) + C^2 + C) δ := by
   have hn : 0 < n := by exact_mod_cast h₁.dimension_pos
   exact lemma_5_2_positive h hb hκ hn ha hC hK

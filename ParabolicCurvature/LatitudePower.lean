@@ -61,7 +61,7 @@ theorem complete_square (hm : 0 ≤ m) (hk : 0 < k) (hs : 0 < s x)
 is positive by the rotational identity and positivity of the datum. -/
 theorem power_firey {L : ℝ → ℝ} (hn : 0 < n) (hk : 0 < k) (hm : 0 ≤ m)
     (hc : ContinuousOn (fun t => ψ t * s t ^ m) band)
-    (hp : ∀ t ∈ I, 0 < ψ t) (hs : ∀ t ∈ I, 0 < s t)
+    (hp : ∀ t ∈ band, 0 < ψ t) (hs : ∀ t ∈ band, 0 < s t)
     (hd : ∀ t ∈ I, HasDerivAt ψ (d t) t) (he : ∀ t ∈ I, HasDerivAt d (e t) t)
     (hv : ∀ t ∈ I, HasDerivAt s (v t) t) (hw : ∀ t ∈ I, HasDerivAt v (w t) t)
     (hL : ContinuousOn L I) (hl : ∀ t ∈ I, 0 < L t)
@@ -70,6 +70,9 @@ theorem power_firey {L : ℝ → ℝ} (hn : 0 < n) (hk : 0 < k) (hm : 0 ≤ m)
     (htest : ∀ t ∈ I, test (m+k) (ψ t) (d t) (e t) ≤ 0) :
     ∀ x ∈ I, 0 < G n k (fun t => ψ t * s t ^ m) x := by
   have hk' : (0:ℝ) < k := by exact_mod_cast hk
+  have hpos (t) (ht : t ∈ band) := mul_pos (hp t ht) (rpow_pos_of_pos (hs t ht) m)
+  have hp (t) (ht : t ∈ I) := hp t (Ioo_subset_Icc_self ht)
+  have hs (t) (ht : t ∈ I) := hs t (Ioo_subset_Icc_self ht)
   have hj : ContinuousOn s I := fun t ht => (hv t ht).continuousAt.continuousWithinAt
   have hi' : ContinuousOn ψ I := fun t ht => (hd t ht).continuousAt.continuousWithinAt
   let C := fun t => s t ^ m * (m*ψ t) / (s t * L t)
@@ -77,7 +80,7 @@ theorem power_firey {L : ℝ → ℝ} (hn : 0 < n) (hk : 0 < k) (hm : 0 ≤ m)
     ((hj.rpow_const (fun t ht => Or.inl (hs t ht).ne')).mul
       (continuousOn_const.mul hi')).div (hj.mul hL)
       (fun t ht => (mul_pos (hs t ht) (hl t ht)).ne')
-  apply positive hn hk hc (fun t ht => mul_pos (hp t ht) (rpow_pos_of_pos (hs t ht) _))
+  apply positive hn hk hc hpos
     (fun t ht => power_first m (hs t ht) (hd t ht) (hv t ht))
     (fun t ht => power_second m (hs t ht) (hd t ht) (hv t ht) (he t ht) (hw t ht))
     (fun t ht => by rw [hi t ht]; exact mul_nonneg (hl t ht).le (hconv t ht)) hC

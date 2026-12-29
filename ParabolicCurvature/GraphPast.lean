@@ -1,5 +1,6 @@
 import ParabolicCurvature.GraphFrame
 import ParabolicCurvature.MotionLift
+import ParabolicCurvature.MatrixSpeed
 
 /-! # Compatibility on the spatial lines and the past time ray
 
@@ -43,9 +44,14 @@ private theorem past_near {x : Cylinder n T} (p : GraphPatch G u x.1 x.2)
 
 theorem exists_patch (B : Icc (0:ℝ) T → WeakLimit.Support (Ambient n) n)
     (he : ∀ t, (B t).s = u t) (hs : ∀ t, (B t).Strict)
-    (P : ∀ x : Cylinder n T, GraphPatch G u x.1 x.2) :
+    (P : ∀ x : Cylinder n T, GraphPatch G u x.1 x.2)
+    {F : (Fin n → ℝ) → ℝ} (k : ∀ x, Curvature ((P x).chart (B x.1)))
+    (hm : ∀ x, MixedSpectral (k x).F F) :
     ∃ patch : Cylinder n T → PatchSpace n → Cylinder n T,
       ∀ x : Cylinder n T, 0 < (x.1:ℝ) → ((P x).chart (B x.1)).InPast fun y =>
+        y.1 = ((patch x y).1 : ℝ) ∧ (P x).N y = (patch x y).2.val ∧
+        (P x).X y = LabelFlow.G u (sliceTime x.1 y.1) ((P x).N y) ∧
+        (k x).value y = F (((P (patch x y)).chart (B (patch x y).1)).κ) ∧
         traceB ((P x).inv (B x.1)) y =
           traceB ((P (patch x y)).inv (B (patch x y).1))
             (((P (patch x y)).chart (B (patch x y).1)).z) ∧
@@ -64,14 +70,15 @@ theorem exists_patch (B : Icc (0:ℝ) T → WeakLimit.Support (Ambient n) n)
     exact ht
   refine ⟨patch,fun x hx => ?_⟩
   apply past_near (P x) (B x.1) hx
-  filter_upwards [(P x).unit,(P x).change (B x.1) (he _) (hs _)] with y hy hc
+  filter_upwards [(P x).unit,(P x).change (B x.1) (he _) (hs _),(P x).image] with y hy hc hi
   intro ht
   have h : y.1 ∈ Icc 0 T ∧ ‖(P x).N y‖ = 1 := ⟨ht,hy⟩
   have hn : (P x).N y = (patch x y).2.val := by simp only [patch,dite_eq_left h]
   have hr : (B (patch x y).1).s = u (sliceTime x.1 y.1) := by
     rw [he,sliceTime,ite_eq_right hx.ne']
     simp only [patch,dite_eq_left h]
-  obtain ⟨_,_,_,hB,hκ⟩ := hc _ hn _ hr (hs _)
-  exact ⟨hB.trans (hv (patch x y)).symm,hκ⟩
+  obtain ⟨R,hR₁,hR₂,hB,hκ⟩ := hc _ hn _ hr (hs _)
+  refine ⟨by simp only [patch,dite_eq_left h],hn,hi,?_,hB.trans (hv (patch x y)).symm,hκ⟩
+  exact hm x _ (fun i => inv_pos.mpr (hs (patch x y).1 (patch x y).2 i)) _ R hR₁ hR₂
 
 end ParabolicCurvature.Analysis

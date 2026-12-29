@@ -49,8 +49,8 @@ open RadialEquation
 
 variable {U : Type} [NormedAddCommGroup U] [NormedSpace ℝ U]
 
-/-- Supply local coordinates for the evolution identities on a given
-smooth normal motion. The polar velocity equation is proved separately. -/
+/-- Use the same curvatures and datum in the local frames and radial
+coordinates of a smooth normal motion. The polar velocity equation is proved separately. -/
 def Frames (Z : Geometry n m a b) (R : RadialEquation F m)
     (U : Type) [NormedAddCommGroup U] [NormedSpace ℝ U]
     (rule : ∀ t, SliceSlab F U t → Prop) : Prop :=
@@ -58,7 +58,7 @@ def Frames (Z : Geometry n m a b) (R : RadialEquation F m)
     (∀ t ∈ Icc 0 T, ∀ x : Directions n, u t x.val ∈ Icc a b) →
     Motion Z R (Icc 0 T) u → ∀ t ∈ Ioo 0 T,
       ∃ S : SliceSlab F U t, rule t S ∧ Nonempty (ParabolicCurvature.Evolution.Slab.Timed S) ∧
-        ∀ z, S.κ z = R.curvature u z.1 z.2
+        R.RepresentsGraph u S
 
 theorem Frames.charts {rule : ∀ t, SliceSlab F U t → Prop}
     (h : Frames Z R U rule) (ht : Z.Tilt R) : R.Charts a b U rule := by

@@ -59,43 +59,6 @@ theorem data_mem (H : Global R.G R.Ω u) (ht : t ∈ Ici 0) (x : Directions n) :
     data (u t) x.val ∈ R.Ω :=
   ((H _ (add_pos_of_nonneg_of_pos ht one_pos)).eqn _ ⟨ht,(lt_add_one _).le⟩ x).1
 
-theorem sign (A : R.Barriers a b) (H : Global R.G R.Ω u)
-    (hu : u 0 = (fun _ => m.initial a b)) : Signed R.G u := by
-  apply H.signed R.domain R.smooth R.elliptic
-  rw [hu]
-  cases m with
-  | riemannian | deSitterPower => exact Or.inr A.lower
-  | deSitter => exact Or.inl A.upper
-
-theorem residual_sign (A : R.Barriers a b) (H : Global R.G R.Ω u)
-    (hu : u 0 = (fun _ => m.initial a b)) (ht : 0 < t) (x : Directions n) :
-    match m with
-    | .riemannian | .deSitter => 0 ≤ R.residual (data (u t) x.val)
-    | .deSitterPower => R.residual (data (u t) x.val) ≤ 0 := by
-  have hT : 0 < t+1 := by positivity
-  have hD := data_mem H ht.le x
-  have hv := R.tilt _ hD
-  have he := R.equation _ hD
-  have h (c : ℝ) (hc : ∀ y : Directions n, c * R.G (data (fun _ => m.initial a b) y.val) ≤ 0) :
-      c * R.G (data (u t) x.val) ≤ 0 :=
-    (H _ hT).sign_before R.domain R.smooth R.elliptic (by rw [hu]; exact hc) ht (lt_add_one _) x
-  cases m with
-  | riemannian =>
-    have hh := h (-1) (by simpa [CurvedLaw.initial] using A.lower)
-    rw [he] at hh
-    exact nonneg_of_mul_nonneg_right (by simpa [CurvedLaw.σ,residual] using hh :
-      0 ≤ R.v (data (u t) x.val) * R.residual (data (u t) x.val)) hv
-  | deSitter =>
-    have hh := h 1 (by simpa [CurvedLaw.initial] using A.upper)
-    rw [he] at hh
-    exact nonneg_of_mul_nonneg_right (by simpa [CurvedLaw.σ,residual] using hh :
-      0 ≤ R.v (data (u t) x.val) * R.residual (data (u t) x.val)) hv
-  | deSitterPower =>
-    have hh := h (-1) (by simpa [CurvedLaw.initial] using A.lower)
-    rw [he] at hh
-    exact nonpos_of_mul_nonpos_right (by simpa [CurvedLaw.σ,residual] using hh :
-      R.v (data (u t) x.val) * R.residual (data (u t) x.val) ≤ 0) hv
-
 private theorem abs_integral (H : Global R.G R.Ω u) (h : Signed R.G u)
     (x : Directions n) {S : Set ℝ} (hs : MeasurableSet S) (hi : S ⊆ Ioi 0) :
     |∫ r in S, R.G (data (u r) x.val)| =

@@ -1,3 +1,4 @@
+import ParabolicCurvature.Gradient
 import ParabolicCurvature.EvolutionRound
 import ParabolicCurvature.SphericalData
 
@@ -179,20 +180,30 @@ theorem minimum {x : M} (hx : x ∉ S.initial) (hm : ∀ y, S.support x ≤ S.su
     (r.support_first (S.frame x) i).symm.trans (ht.hasDerivAt_eq_zero hd)
   exact (mul_eq_zero.mp he).resolve_left (S.convex x i).ne'
 
-/-- The support is positive by orientation. At a spatial minimum
-its gradient vanishes and strict convexity gives ϑ ∇r = 0. -/
-theorem lemma_5_1 [CompactSpace M] (h₀ : ∀ x ∈ S.initial, S.support x = Z.m)
-    (y : M) : S.support y ∈ Icc Z.m Z.H := by
-  refine ⟨?_,h.support_le y⟩
-  obtain ⟨x,_,hm⟩ := isCompact_univ.exists_isMinOn ⟨y,trivial⟩ h.continuous.continuousOn
-  have hh (z) : S.support x ≤ S.support z := hm (show z ∈ univ from trivial)
-  refine le_trans ?_ (hh y)
+/-- Lemma 5.1(i) on the strictly convex part of the flow.
+In these coordinates ϑ² = K (1 - (ϑ′)²). -/
+theorem first_order [CompactSpace M] (h₀ : ∀ x ∈ S.initial, S.support x = Z.m)
+    (y : M) :
+    let w := Real.sqrt (Z.K * (1 - S.theta y ^ 2))
+    w / S.support y + (w / S.support y)⁻¹ ≤ 2*(Z.H/Z.m) ∧ S.support y ∈ Icc Z.m Z.H := by
+  let w := fun x => Real.sqrt (Z.K * (1 - S.theta x ^ 2))
+  have hw (x) : w x ∈ Icc Z.m Z.H := by
+    have H := h.projection x
+    rw [h.components] at H
+    exact ⟨Real.le_sqrt_of_sq_le H.1,Real.sqrt_le_iff.mpr ⟨Z.outer.le,H.2⟩⟩
+  refine lemma_5_1_i_strict Z.positive hw h.orientation h.continuous ?_
+    (fun x _ => h.support_le x) y
+  intro x hh
   by_cases hx : x ∈ S.initial
   · exact (h₀ x hx).ge
   rw [← sq_le_sq₀ Z.positive.le (h.orientation x).le]
   simpa only [h.minimum hx hh,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,
     zero_pow,Finset.sum_const_zero,zero_add] using (h.projection x).1
 
+
+theorem lemma_5_1 [CompactSpace M] (h₀ : ∀ x ∈ S.initial, S.support x = Z.m)
+    (y : M) : S.support y ∈ Icc Z.m Z.H :=
+  (h.first_order h₀ y).2
 
 end Curved
 end Slab

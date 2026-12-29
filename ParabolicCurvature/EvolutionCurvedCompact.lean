@@ -1,3 +1,4 @@
+import ParabolicCurvature.NormalBounds
 import ParabolicCurvature.EvolutionCurvedGeometry
 
 /-! # The compact set in Lemma 5.1 and strictness of (3.1)
@@ -17,6 +18,23 @@ namespace ParabolicCurvature.Evolution
 open RoundSphere
 
 variable {n : ℕ} {a b C ε : ℝ} {F : (Fin n → ℝ) → ℝ}
+
+/-- Bounds for the value of the prescribed function and its reciprocal
+on the compact set of support, position and normal variables. -/
+theorem compact_argument_bounds {Ω N : Set (Ambient (n+1))} (hΩ : IsCompact Ω)
+    (hN : IsCompact N) {φ : SphericalDatum n}
+    (hs : ∀ p ∈ Icc a b ×ˢ (Ω ×ˢ N), ContDiffAt ℝ ∞ φ p)
+    (hn : ∀ p ∈ Icc a b ×ˢ (Ω ×ˢ N), φ p ≠ 0) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ p ∈ Icc a b ×ˢ (Ω ×ˢ N), |φ p| ≤ C ∧ |(φ p)⁻¹| ≤ C := by
+  obtain ⟨B,_,hB⟩ := lemma_5_1_ii hΩ hN hs 0
+  have hi : ∀ p ∈ Icc a b ×ˢ (Ω ×ˢ N), ContDiffAt ℝ ∞ (fun q => (φ q)⁻¹) p :=
+    fun p hp => (hs p hp).inv (hn p hp)
+  obtain ⟨D,_,hD⟩ := lemma_5_1_ii hΩ hN hi 0
+  refine ⟨max 1 (max B D),le_max_left _ _,fun p hp => ?_⟩
+  have hb := hB _ hp.1 _ hp.2.1 _ hp.2.2
+  have hd := hD _ hp.1 _ hp.2.1 _ hp.2.2
+  rw [norm_iteratedFDeriv_zero,Real.norm_eq_abs] at hb hd
+  exact ⟨le_max_of_le_right (le_max_of_le_left hb),le_max_of_le_right (le_max_of_le_right hd)⟩
 
 namespace Zone
 
@@ -111,26 +129,29 @@ theorem uniform_strict : ∃ ε : ℝ, 0 < ε ∧ ∀ p ∈ Z.evaluations, Z.spa
 
 set_option maxHeartbeats 600000 in
 theorem uniform : ∃ C : ℝ, 1 ≤ C ∧ ∀ p ∈ Z.evaluations, Z.majorant φ p ≤ C := by
-  have hc : ContinuousOn (Z.majorant φ) Z.evaluations := by
+  obtain ⟨C,hC,hφ⟩ := compact_argument_bounds (a:=Z.m) (b:=Z.H) Z.compact Z.compact_unit
+    h.smooth (fun p hp => (h.negative p hp).ne)
+  let g (p : Evaluation n) := max (max (Z.linear φ p) (Z.constant φ p)) |Z.drift φ p|
+  have hc : ContinuousOn g Z.evaluations := by
     intro p hp
     have hu := h.smooth p.1 hp.1
     have hv := hu.fderiv_right (m:=∞) (by simp)
     have hw := hv.fderiv_right (m:=∞) (by simp)
-    have h₀ : ContinuousAt (fun q : Evaluation n => φ q.1) p :=
-      hu.continuousAt.comp continuousAt_fst
     have h₁ : ContinuousAt (fun q : Evaluation n => fderiv ℝ φ q.1) p :=
       hv.continuousAt.comp continuousAt_fst
     have h₂ : ContinuousAt (fun q : Evaluation n => fderiv ℝ (fderiv ℝ φ) q.1) p :=
       hw.continuousAt.comp continuousAt_fst
-    have hh := h₀.abs.max (h₀.neg.inv₀ (neg_pos.mpr (h.negative _ hp.1)).ne')
     apply ContinuousAt.continuousWithinAt
-    refine hh.max ?_
     change ContinuousAt (fun q : Evaluation n => max (max (Z.linear φ q) (Z.constant φ q)) |Z.drift φ q|) p
     unfold linear constant drift rho axial
     dsimp only
     fun_prop
   obtain ⟨B,hB⟩ := Z.compact_evaluations.bddAbove_image hc
-  exact ⟨max 1 B,le_max_left _ _,fun p hp => le_max_of_le_right (hB ⟨p,hp,rfl⟩)⟩
+  refine ⟨max C B,le_max_of_le_left hC,fun p hp => ?_⟩
+  obtain ⟨hu,hv⟩ := hφ p.1 hp.1
+  refine max_le (le_max_of_le_left (max_le hu ?_)) (le_max_of_le_right (hB ⟨p,hp,rfl⟩))
+  rw [inv_neg]
+  exact (neg_le_abs _).trans hv
 
 end Data
 end Zone

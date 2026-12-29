@@ -23,16 +23,16 @@ set_option maxHeartbeats 600000
 
 theorem flow_of_control (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     (hi : ConcaveOn ℝ (gammaPlus n) (inverseCurvature F))
-    (B : Barriers f a b) (A : CurvatureControl G Ω a) :
+    (B : Barriers f a b) (A : MotionControl G Ω a) :
     ∃ u v, u 0 = (fun _ => a) ∧ Global G Ω u ∧
       (∀ w, Global G Ω w → w 0 = (fun _ => a) → EqOn u w (Ici 0)) ∧
       Converges u v ∧ Steady G Ω v := by
-  obtain ⟨K,hK,hsub,hmem⟩ := compact_of_control E hF B A
+  obtain ⟨K,hK,hsub,hmem⟩ := compact_of_control E hF B A.radii
   obtain ⟨A'⟩ := estimates_of_compact E.domain E.smooth (s:=fun _ => a)
     (fun _ => contDiffAt_const) (ball_mem E.contains B.inner)
     (E.spectral.parabolic hF E.domain E.smooth) (concave_operator E hF hi) hK hsub hmem
   have he := E.spectral.parabolic hF E.domain E.smooth
-  obtain ⟨u,v,hu,H,hv,hv'⟩ := radial_convergence E hF B A'
+  obtain ⟨u,v,hu,H,hv,hv'⟩ := radial_convergence E hF B A A'
   exact ⟨u,v,hu,H,fun w hw h₀ => H.unique hw E.domain E.smooth he (hu.trans h₀.symm),
     hv,hv'⟩
 

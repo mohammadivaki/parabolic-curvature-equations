@@ -1,3 +1,4 @@
+import ParabolicCurvature.Gradient
 import ParabolicCurvature.Compare
 import ParabolicCurvature.CompactRegion
 import ParabolicCurvature.CurvatureParabolic
@@ -40,6 +41,24 @@ theorem upper_sign (R : Represents L F f G Ω) (hF : Assumption31i F) (hb : 0 < 
   | reciprocal => exact sub_nonpos.mpr (inv_anti₀ (hu x).1 (hu x).2)
   | direct => exact sub_nonpos.mpr (hu x).2
 
+/-- In Gauss coordinates the inner barrier lies on the inner side of
+every supporting plane. Hence v ≤ |X|/a. The inequality s ≤ |X| gives
+1 ≤ v, and the outer barrier gives |X| ≤ b. -/
+theorem first_order_flat {M : WeakLimit.Support (Ambient n) n} (hm : M.Strict)
+    (ha : 0 < a) (up : ∀ y : Directions n, M.s y.val ≤ b) (x : Directions n)
+    (low : a ≤ M.s x.val) :
+    let w := ‖M.gauss x.val‖
+    let v := w / M.s x.val
+    v + v⁻¹ ≤ 2*(b/a) ∧ M.s x.val ∈ Icc a b ∧ w ∈ Icc a b := by
+  obtain ⟨h₁,h₂⟩ := position_range hm up x
+  have hw : ‖M.gauss x.val‖ ∈ Icc a b := ⟨low.trans h₁,h₂⟩
+  have hp := ha.trans_le low
+  have hv : 1 ≤ ‖M.gauss x.val‖ / M.s x.val := (one_le_div hp).mpr h₁
+  have hi := (inv_le_one_of_one_le₀ hv).trans ((one_le_div (hp.trans_le h₁)).mpr h₂)
+  obtain ⟨hV,hS⟩ := lemma_5_1_i_weighted ha hw hp
+    (div_le_div_of_nonneg_left (norm_nonneg _) ha low) hi
+  exact ⟨hV,hS,hw⟩
+
 theorem height_bounds (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     (B : Barriers f a b) (H : Flow G Ω (Icc 0 T) u) (h₀ : u 0 = fun _ => a)
     {t : ℝ} (ht : t ∈ Icc 0 T) (x : Directions n) :
@@ -63,12 +82,10 @@ theorem height_bounds (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     have hh := compare_constant H E.domain E.smooth he (hl _ hb) (α:=1)
       (by simp [h₀,B.order.le]) (by simpa using hu) ⟨t,ht⟩ y
     simpa using hh
-  refine ⟨⟨low,up x⟩,?_⟩
   obtain ⟨M,hM,hm⟩ := support_model (H.smooth ht) (strict t ht)
   rw [← hM,data_position]
   rw [← hM] at low up
-  obtain ⟨h₁,h₂⟩ := position_range hm up x
-  exact ⟨low.trans h₁,h₂⟩
+  exact (first_order_flat hm B.inner up x low).2
 
 end Analysis
 end ParabolicCurvature

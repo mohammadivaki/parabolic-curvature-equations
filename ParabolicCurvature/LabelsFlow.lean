@@ -37,7 +37,7 @@ private theorem principal_lower {B : WeakLimit.Support (Ambient n) n} (hB : B.St
   exact hh
 
 theorem normal_of_control (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
-    (B : Barriers f a b) (A : CurvatureControl G Ω a) (H : Global G Ω u)
+    (B : Barriers f a b) (A : MotionControl G Ω a) (H : Global G Ω u)
     (hu : u 0 = fun _ => a) {M : WeakLimit.Support (Ambient n) n} (hM : M.Strict)
     (hs : Converges u M.s) :
     ∃ P : NormalMotion G (Ici 0) u,
@@ -63,8 +63,8 @@ theorem normal_of_control (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     rw [hpos t ht]
     exact (height_bounds E hF B (H _ (hT t ht)) hu (hI t ht) _).2.2
   have hf (t : ℝ) (ht : t ∈ Ici 0) (x : Directions n) : 0 ≤ G (data (u t) x.val) :=
-    (flow_sign E hF B (H _ (hT t ht)) hu (hT t ht) x).2 _ (hI t ht)
-  obtain ⟨d,D,hd,_,h⟩ := A
+    (flow_sign A (H _ (hT t ht)) hu (hT t ht) x).2 _ (hI t ht)
+  obtain ⟨d,D,hd,_,h⟩ := A.radii
   have hr (t : ℝ) (ht : t ∈ Ici 0) (x : Directions n) :
       ∃ r, PrincipalRadii (fun w => u t w.val) x r ∧ ∀ i, d ≤ r i := by
     obtain ⟨C,he,hC⟩ := hc t ht

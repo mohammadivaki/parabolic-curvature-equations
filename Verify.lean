@@ -135,7 +135,12 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.normalizedRatio_structure,
     `ParabolicCurvature.Evolution.Slab.round_estimate_3_13,
     `ParabolicCurvature.lemma_5_3,
-    `ParabolicCurvature.Analysis.Ray.stationary_from_rays]),
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.lemma_3_14_contraction,
+    `ParabolicCurvature.sum_weighted_partial,
+    `ParabolicCurvature.Evolution.equation_5_6,
+    `ParabolicCurvature.Evolution.top_inequality,
+    `ParabolicCurvature.young_power]),
   (`ParabolicCurvature.Evolution.Slab.round_estimate_3_16, [
     `ParabolicCurvature.Evolution.HyperbolicTest.barriers,
     `ParabolicCurvature.deSitter_barriers,
@@ -145,22 +150,49 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Evolution.lemma_4_2,
     `ParabolicCurvature.Evolution.lemma_4_3,
     `ParabolicCurvature.Evolution.logTest_max_iff,
-    `ParabolicCurvature.lemma_5_3]),
+    `ParabolicCurvature.lemma_5_3,
+    `ParabolicCurvature.lemma_5_1_i_strict,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Evolution.Curvature.logarithmic_maximum,
+    `ParabolicCurvature.Evolution.equation_5_4,
+    `ParabolicCurvature.Evolution.weighted_trace,
+    `ParabolicCurvature.Evolution.lemma_4_4]),
   (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere, [
     `ParabolicCurvature.Evolution.Slab.lemma_5_2_sphere,
     `ParabolicCurvature.Evolution.lemma_4_2,
     `ParabolicCurvature.Evolution.lemma_4_3,
-    `ParabolicCurvature.Evolution.logTest_max_iff]),
+    `ParabolicCurvature.Evolution.logTest_max_iff,
+    `ParabolicCurvature.lemma_5_1_i_strict,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Evolution.Curvature.logarithmic_maximum,
+    `ParabolicCurvature.Evolution.equation_5_4,
+    `ParabolicCurvature.Evolution.weighted_trace,
+    `ParabolicCurvature.Evolution.lemma_4_4]),
   (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic, [
     `ParabolicCurvature.Evolution.Slab.lemma_5_2_nonpos,
     `ParabolicCurvature.Evolution.lemma_4_2,
     `ParabolicCurvature.Evolution.lemma_4_3,
-    `ParabolicCurvature.Evolution.HyperbolicMotion.geodesic_hessian]),
+    `ParabolicCurvature.Evolution.HyperbolicMotion.geodesic_hessian,
+    `ParabolicCurvature.lemma_5_1_i_strict,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation]),
   (`ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter, [
     `ParabolicCurvature.Evolution.Slab.lemma_5_2_deSitter,
     `ParabolicCurvature.Evolution.lemma_4_2,
     `ParabolicCurvature.Evolution.lemma_4_3,
-    `ParabolicCurvature.Evolution.logTest_max_iff]),
+    `ParabolicCurvature.Evolution.logTest_max_iff,
+    `ParabolicCurvature.lemma_5_1_i_strict,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Evolution.Curvature.logarithmic_maximum,
+    `ParabolicCurvature.Evolution.equation_5_4,
+    `ParabolicCurvature.Evolution.weighted_trace,
+    `ParabolicCurvature.Evolution.lemma_4_4]),
   (`ParabolicCurvature.Analysis.RadialEquation.continuation, [
     `ParabolicCurvature.Analysis.RadialEquation.estimates,
     `ParabolicCurvature.Analysis.RadialEquation.annulus,
@@ -174,7 +206,11 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Analysis.Polar.finite_motion,
     `ParabolicCurvature.Analysis.RadialEquation.continuation,
     `ParabolicCurvature.Analysis.RadialEquation.barriers_sphere,
-    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere]),
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere,
+    `ParabolicCurvature.Analysis.RadialEquation.preserved_of_charts,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.RadialEquation.improper_integral,
+    `ParabolicCurvature.Analysis.RadialEquation.reciprocal_sign]),
   (`ParabolicCurvature.Analysis.theorem_3_2_hyperbolic, [
     `ParabolicCurvature.Analysis.Polar.evolve,
     `ParabolicCurvature.Analysis.Polar.Motion.unique,
@@ -183,7 +219,11 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Analysis.Polar.finite_motion,
     `ParabolicCurvature.Analysis.RadialEquation.continuation,
     `ParabolicCurvature.Analysis.RadialEquation.barriers_hyperbolic,
-    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic]),
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic,
+    `ParabolicCurvature.Analysis.RadialEquation.preserved_of_charts,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.RadialEquation.improper_integral,
+    `ParabolicCurvature.Analysis.RadialEquation.reciprocal_sign]),
   (`ParabolicCurvature.Analysis.theorem_3_2_deSitter, [
     `ParabolicCurvature.Analysis.Polar.evolve,
     `ParabolicCurvature.Analysis.Polar.Motion.unique,
@@ -192,7 +232,11 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Analysis.Polar.finite_motion,
     `ParabolicCurvature.Analysis.RadialEquation.continuation,
     `ParabolicCurvature.Analysis.RadialEquation.barriers_deSitter,
-    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter]),
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter,
+    `ParabolicCurvature.Analysis.RadialEquation.preserved_of_charts,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.RadialEquation.improper_integral,
+    `ParabolicCurvature.Analysis.RadialEquation.reciprocal_sign]),
   (`ParabolicCurvature.Analysis.corollary_3_6, [
     `ParabolicCurvature.Analysis.theorem_3_2_sphere,
     `ParabolicCurvature.sphericalPower_data,
@@ -206,7 +250,14 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Analysis.RadialEquation.continuation_power_concave,
     `ParabolicCurvature.Analysis.Polar.finite_motion,
     `ParabolicCurvature.Analysis.Polar.deSitterSurface,
-    `ParabolicCurvature.Analysis.RadialEquation.PowerMatrices.concave]),
+    `ParabolicCurvature.Analysis.RadialEquation.PowerMatrices.concave,
+    `ParabolicCurvature.Evolution.equation_5_6,
+    `ParabolicCurvature.Evolution.top_inequality,
+    `ParabolicCurvature.Analysis.RadialEquation.preserved_of_charts,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Analysis.RadialEquation.improper_integral,
+    `ParabolicCurvature.Evolution.Slab.PowerMotion.contracting,
+    `ParabolicCurvature.young_power]),
   (`ParabolicCurvature.Latitude.remark_3_10, [
     `ParabolicCurvature.Latitude.meridional_test,
     `ParabolicCurvature.Latitude.power_firey,
@@ -215,7 +266,9 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Latitude.complete_square,
     `ParabolicCurvature.Latitude.Rotational.identity,
     `ParabolicCurvature.Latitude.moment_derivative,
-    `ParabolicCurvature.Latitude.excludes_zero]),
+    `ParabolicCurvature.Latitude.excludes_zero,
+    `ParabolicCurvature.Latitude.moment_limit,
+    `ParabolicCurvature.Latitude.G_limit]),
   (`ParabolicCurvature.symmetric_factorization, [
     `ParabolicCurvature.Invariants.global_factor,
     `ParabolicCurvature.Invariants.compact_factor,
@@ -231,18 +284,83 @@ private def proofPaths : List (Name × List Name) := [
     `ParabolicCurvature.Analysis.theorem_3_2_motion_of_lift,
     `ParabolicCurvature.Analysis.NormalMotion.unique,
     `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
-    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2]),
+    `ParabolicCurvature.Evolution.Slab.round_estimate_3_2,
+    `ParabolicCurvature.Analysis.first_order_flat,
+    `ParabolicCurvature.lemma_5_1_i_weighted,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.Slab.expanding,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Analysis.Ray.normal_integral,
+    `ParabolicCurvature.Analysis.Ray.radius_integral]),
   (`ParabolicCurvature.theorem_3_7, [
     `ParabolicCurvature.symmetric_factorization,
     `ParabolicCurvature.Analysis.theorem_3_7,
     `ParabolicCurvature.Evolution.Slab.round_estimate_3_7,
-    `ParabolicCurvature.Analysis.Ray.stationary_from_rays]),
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.Analysis.first_order_flat,
+    `ParabolicCurvature.lemma_5_1_i_weighted,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.Slab.expanding,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Analysis.Ray.normal_integral,
+    `ParabolicCurvature.Analysis.Ray.radius_integral]),
   (`ParabolicCurvature.theorem_3_13, [
     `ParabolicCurvature.symmetric_factorization,
     `ParabolicCurvature.Analysis.theorem_3_13,
     `ParabolicCurvature.Evolution.Slab.round_estimate_3_13,
     `ParabolicCurvature.lemma_5_3,
-    `ParabolicCurvature.Analysis.Ray.stationary_from_rays])]
+    `ParabolicCurvature.Analysis.Ray.stationary_from_rays,
+    `ParabolicCurvature.Analysis.first_order_flat,
+    `ParabolicCurvature.lemma_5_1_i_weighted,
+    `ParabolicCurvature.lemma_5_1_ii,
+    `ParabolicCurvature.Evolution.Slab.expanding,
+    `ParabolicCurvature.Evolution.lemma_4_1,
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Evolution.equation_5_6,
+    `ParabolicCurvature.Evolution.top_inequality,
+    `ParabolicCurvature.young_power,
+    `ParabolicCurvature.Analysis.Ray.normal_integral,
+    `ParabolicCurvature.Analysis.Ray.radius_integral]),
+  (`ParabolicCurvature.Evolution.lemma_4_2, [
+    `ParabolicCurvature.Evolution.Chart.Frame.codazzi_derivative,
+    `ParabolicCurvature.Evolution.Chart.Frame.ricci_commute,
+    `ParabolicCurvature.Evolution.Chart.Frame.gauss_curvature,
+    `ParabolicCurvature.Evolution.Chart.Frame.commutation,
+    `ParabolicCurvature.Evolution.shape_equation]),
+  (`ParabolicCurvature.lemma_3_14, [
+    `ParabolicCurvature.lemma_3_14_contraction,
+    `ParabolicCurvature.scaled_term_nonneg,
+    `ParabolicCurvature.scaled_sum_bound,
+    `ParabolicCurvature.sum_weighted_partial,
+    `ParabolicCurvature.quotient_comparison,
+    `ParabolicCurvature.sigma_iterate,
+    `ParabolicCurvature.sigma_step_count]),
+  (`ParabolicCurvature.Latitude.Rotational.G_pole_limits, [
+    `ParabolicCurvature.Latitude.Rotational.G_limit_south,
+    `ParabolicCurvature.Latitude.Rotational.moment_limit_south,
+    `ParabolicCurvature.Latitude.Rotational.moment_south,
+    `ParabolicCurvature.Latitude.Rotational.moment_value_band,
+    `ParabolicCurvature.Latitude.G_limit]),
+  (`ParabolicCurvature.Latitude.Rotational.firey_ii, [
+    `ParabolicCurvature.Latitude.Rotational.moment_south,
+    `ParabolicCurvature.Latitude.moment_derivative]),
+  (`ParabolicCurvature.Evolution.equation_5_6, [
+    `ParabolicCurvature.Evolution.lemma_4_2,
+    `ParabolicCurvature.Evolution.Power.hessian_blocks,
+    `ParabolicCurvature.Evolution.Datum.hess_blocks]),
+  (`ParabolicCurvature.lemma_5_1_i, [
+    `ParabolicCurvature.WarpedGraph.riemannian,
+    `ParabolicCurvature.WarpedGraph.lorentzian]),
+  (`ParabolicCurvature.lemma_5_3, [
+    `ParabolicCurvature.young_mixed,
+    `ParabolicCurvature.young_power,
+    `ParabolicCurvature.power_DD,
+    `ParabolicCurvature.rpow_DD])]
 
 run_cmd do
   let env ← getEnv
@@ -251,6 +369,8 @@ run_cmd do
     for intermediate in paths do
       unless proof.contains intermediate do
         logError m!"Missing proof dependency {intermediate} in {target}"
+    if proof.contains `ParabolicCurvature.Analysis.Flow.sign_before then
+      logError m!"The proof of {target} uses the scalar speed argument."
     logInfo m!"Checked {paths.length} proof dependencies of {target}."
 
 #print axioms ParabolicCurvature.corollary_3_4
@@ -275,3 +395,10 @@ run_cmd do
 #print axioms ParabolicCurvature.theorem_3_2_euclidean
 #print axioms ParabolicCurvature.theorem_3_7
 #print axioms ParabolicCurvature.theorem_3_13
+#print axioms ParabolicCurvature.Evolution.lemma_4_2
+#print axioms ParabolicCurvature.lemma_3_14
+#print axioms ParabolicCurvature.Latitude.Rotational.G_pole_limits
+#print axioms ParabolicCurvature.Latitude.Rotational.firey_ii
+#print axioms ParabolicCurvature.Evolution.equation_5_6
+#print axioms ParabolicCurvature.lemma_5_1_i
+#print axioms ParabolicCurvature.lemma_5_3

@@ -36,7 +36,7 @@ theorem meridional_test {a : ℝ} (ha : 0 < a) (hc : ContDiffAt ℝ 2 ψ x)
 
 theorem remark_3_10 (h₁ : 1 ≤ p)
     (R : Rotational n k C s v w (fun t => ψ t * s t ^ (p-1)))
-    (hs : ∀ t ∈ I, 0 < s t) (hp : ∀ t ∈ I, 0 < ψ t)
+    (hs : ∀ t ∈ band, 0 < s t) (hp : ∀ t ∈ band, 0 < ψ t)
     (hc : ∀ t ∈ I, ContDiffAt ℝ 2 ψ t)
     (ht : Meridional (p+k-1) ψ) :
     ∀ x ∈ I, 0 < G n k (fun t => ψ t * s t ^ (p-1)) x ∧ 0 < w x + s x ∧
@@ -44,7 +44,8 @@ theorem remark_3_10 (h₁ : 1 ≤ p)
   have hψ (t) (h : t ∈ I) := ((hc t h).differentiableAt (by simp)).hasDerivAt
   have hψ' (t) (h : t ∈ I) :=
     (((hc t h).derivWithin (m:=1) le_rfl).differentiableAt (by simp)).hasDerivAt
-  have hpos (t) (h : t ∈ I) := mul_pos (hp t h) (rpow_pos_of_pos (hs t h) (p-1))
+  have hpos (t) (h : t ∈ I) :=
+    mul_pos (hp t (Ioo_subset_Icc_self h)) (rpow_pos_of_pos (hs t (Ioo_subset_Icc_self h)) (p-1))
   have hk : (0:ℝ) < k := by exact_mod_cast R.degree
   have hL : ContinuousOn (fun t => C * parallel s v t ^ (k-1)) I := by
     have hT : ContinuousOn tan I :=
@@ -56,7 +57,7 @@ theorem remark_3_10 (h₁ : 1 ≤ p)
   have hu := power_firey (R.degree.trans R.order) R.degree (sub_nonneg.mpr h₁)
     R.continuous hp hs hψ hψ' R.first R.second hL (fun _ hx => R.weight hpos hx)
     R.convex (fun _ hx => R.identity hx)
-    (fun t h => meridional_test (by linarith) (hc t h) (hp t h) ht h)
+    (fun t h => meridional_test (by linarith) (hc t h) (hp t (Ioo_subset_Icc_self h)) ht h)
   intro x hx
   have hj := hu x hx
   refine ⟨hj,?_,?_⟩

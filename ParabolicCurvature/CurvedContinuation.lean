@@ -34,6 +34,31 @@ namespace RadialEquation
 
 variable {m : CurvedLaw} {R : RadialEquation F m}
 
+/-- The sign supplied by the evolution of the normal speed on every
+compact subinterval of strict convexity. -/
+def Preserved (R : RadialEquation F m) (a b : ℝ) : Prop :=
+  ∀ T : ℝ, 0 < T → ∀ u, R.Finite a b T u → ∀ t ∈ Ioo 0 T, ∀ x : Directions n,
+    0 ≤ m.orientation * R.G (data (u t) x.val)
+
+private theorem Preserved.speed (hsign : R.Preserved a b) (H : Global R.G R.Ω u)
+    (hu : u 0 = fun _ => m.initial a b) (t : ℝ) (ht : 0 < t) (x : Directions n) :
+    0 ≤ m.orientation * R.G (data (u t) x.val) := by
+  have hT := add_pos ht one_pos
+  exact hsign (t+1) hT u ⟨hu,H _ hT⟩ t ⟨ht,lt_add_one _⟩ x
+
+private theorem Preserved.signed (hsign : R.Preserved a b) (H : Global R.G R.Ω u)
+    (hu : u 0 = fun _ => m.initial a b) : Signed R.G u := by
+  intro x
+  cases m with
+  | riemannian | deSitterPower =>
+    right
+    intro t ht
+    simpa [CurvedLaw.orientation] using hsign.speed H hu t ht x
+  | deSitter =>
+    left
+    intro t ht
+    simpa [CurvedLaw.orientation] using hsign.speed H hu t ht x
+
 /-- The limit is a smooth strictly convex solution in the closed annulus. -/
 structure Solution (R : RadialEquation F m) (a b : ℝ) (s : Ambient n → ℝ) : Prop where
   smooth : Newton.Smooth s
@@ -65,7 +90,7 @@ structure LongTime (R : RadialEquation F m) (a b : ℝ)
   converges : Converges u s
   stationary : R.Solution a b s
 
-private theorem monotone (A : R.Barriers a b) (H : Global R.G R.Ω u)
+private theorem monotone (hsign : R.Preserved a b) (H : Global R.G R.Ω u)
     (hu : u 0 = fun _ => m.initial a b) (x : Directions n) :
     MonotoneOn (fun t => m.orientation * u t x.val) (Ici 0) := by
   have hc : ContinuousOn (fun t => u t x.val) (Ici 0) := (data_continuous H x).fst.snd.fst
@@ -74,19 +99,11 @@ private theorem monotone (A : R.Barriers a b) (H : Global R.G R.Ω u)
   · rw [interior_Ici]
     exact fun r hr => ((H.derivative x r hr).const_mul _).hasDerivWithinAt
   rw [interior_Ici]
-  intro t ht
-  have hh (c : ℝ) (h : ∀ y : Directions n, c * R.G (data (fun _ => m.initial a b) y.val) ≤ 0) :
-      c * R.G (data (u t) x.val) ≤ 0 :=
-    (H (t+1) (add_pos ht one_pos)).sign_before R.domain R.smooth R.elliptic
-      (by rw [hu]; exact h) ht (lt_add_one _) x
-  cases m with
-  | riemannian | deSitterPower =>
-    simpa [CurvedLaw.orientation] using hh (-1) (by simpa [CurvedLaw.initial] using A.lower)
-  | deSitter =>
-    simpa [CurvedLaw.orientation] using hh 1 (by simpa [CurvedLaw.initial] using A.upper)
+  exact fun t ht => hsign.speed H hu t ht x
 
 private theorem continuation_of_estimates (A : R.Barriers a b)
-    (h : Nonempty (Estimates R.G R.Ω (fun _ => m.initial a b))) :
+    (h : Nonempty (Estimates R.G R.Ω (fun _ => m.initial a b)))
+    (hsign : R.Preserved a b) :
     ∃ u s, R.LongTime a b u s := by
   obtain ⟨E⟩ := h
   obtain ⟨u,hu,H⟩ := global_existence R.domain R.smooth (s:=fun _ => m.initial a b)
@@ -102,8 +119,8 @@ private theorem continuation_of_estimates (A : R.Barriers a b)
     annulus A (u:=u) ⟨hu,H _ (hT t ht)⟩ (hI t ht)
   let B : Bounds R.Ω (Ici 0) u :=
     E.bounds hu (fun t ht => ⟨t+1,hT t ht,hI t ht,H _ (hT t ht)⟩)
-  have hsign := sign A Hg hu
-  choose v hv using Hg.pointwise B hsign
+  have hdir := hsign.signed Hg hu
+  choose v hv using Hg.pointwise B hdir
   let s := fun z => v (directionOf z)
   have hp (z : Ambient n) : Tendsto (fun t => u t z) atTop (𝓝 (s z)) := by
     apply (hv (directionOf z)).congr'
@@ -114,14 +131,14 @@ private theorem continuation_of_estimates (A : R.Barriers a b)
     B.derivatives (fun x _ => hp x)
   obtain ⟨δ,hd,hδ⟩ := B.compact.exists_forall_le' (R.continuous.mono B.inside)
     (fun z hz => R.tilt _ (B.inside hz))
-  have hi (x : Directions n) := improper_integral Hg hsign hd
+  have hi (x : Directions n) := improper_integral Hg hdir hd
     (fun t ht y => hδ _ (B.data_mem t ht y)) x (hp x.val)
   have hk (x : Directions n) : data s x.val ∈ R.Ω := by
     have hh := data_tendsto (f:=u) (g:=s) (x:=x.val) (fun j => (hlim j).tendsto_at x.prop)
     exact B.inside (B.compact.isClosed.mem_of_tendsto hh
       ((eventually_ge_atTop (0:ℝ)).mono fun t ht => B.data_mem t ht x))
   refine ⟨u,s,hu,Hg,fun w hw h₀ => Hg.unique hw R.domain R.smooth R.elliptic
-    (hu.trans h₀.symm),hb,?_,monotone A Hg hu,fun _ => radial_integral Hg hsign,
+    (hu.trans h₀.symm),hb,?_,monotone hsign Hg hu,fun _ => radial_integral Hg hdir,
     ⟨δ⁻¹,inv_pos.mpr hd,hi⟩,hlim,fun x => hs x.val x.prop,hk,?_,
     fun x => R.convex _ (hk x),?_⟩
   · intro t ht x
@@ -140,9 +157,10 @@ private theorem continuation_of_estimates (A : R.Barriers a b)
 /-- The compactness and derivative estimates used for continuation are
 consequences of curvature control and the duality identities. -/
 theorem continuation {P : Type} [TopologicalSpace P] [CompactSpace P]
-    (A : R.Barriers a b) (D : R.Duality a b P) (h : R.Pinched a b) :
+    (A : R.Barriers a b) (D : R.Duality a b P) (h : R.Pinched a b)
+    (hsign : R.Preserved a b) :
     ∃ u s, R.LongTime a b u s := by
-  exact continuation_of_estimates A (estimates A D h)
+  exact continuation_of_estimates A (estimates A D h) hsign
 
 /-- When the radial operator is itself concave only the expression for
 the second jet in terms of the moving frame and curvatures is needed. -/
@@ -157,7 +175,8 @@ structure Primal (R : RadialEquation F m) (a b : ℝ) (P : Type) [TopologicalSpa
       ∃ p, jet (p,R.curvature u t x) = data (u t) x.val
 
 theorem continuation_concave {P : Type} [TopologicalSpace P] [CompactSpace P]
-    (A : R.Barriers a b) (D : R.Primal a b P) (h : R.Pinched a b) :
+    (A : R.Barriers a b) (D : R.Primal a b P) (h : R.Pinched a b)
+    (hsign : R.Preserved a b) :
     ∃ u s, R.LongTime a b u s := by
   obtain ⟨l,L,hl,_,hp⟩ := h
   let K : Set (P × (Fin n → ℝ)) := univ ×ˢ Icc (fun _ => l) (fun _ => L)
@@ -165,7 +184,7 @@ theorem continuation_concave {P : Type} [TopologicalSpace P] [CompactSpace P]
   have hsub : K ⊆ univ ×ˢ gammaPlus n := fun _ h => ⟨trivial,fun i => hl.trans_le (h.2.1 i)⟩
   have hK := hk.image_of_continuousOn (D.continuous.mono hsub)
   have hKΩ : D.jet '' K ⊆ R.Ω := (D.inside.mono_left hsub).image_subset
-  apply continuation_of_estimates A
+  refine continuation_of_estimates A ?_ hsign
   refine estimates_of_compact R.domain R.smooth (fun _ => contDiffAt_const)
     A.initial R.elliptic D.concave hK hKΩ ?_
   intro T hT u hu H

@@ -1,5 +1,5 @@
 import ParabolicCurvature.Monotone
-import ParabolicCurvature.EvolutionEuclidean
+import ParabolicCurvature.EvolutionRound
 
 /-! # The relation between the motion and the Euclidean support equation
 
@@ -61,6 +61,8 @@ structure InGaussCoordinates (S : MotionCharts n T F) (u : ℝ → Ambient n →
   image : ∀ x, (S.chart x).X (S.chart x).z = position (data (u x.1) x.2.val)
   radii : ∀ x, PrincipalRadii (fun v => u x.1 v.val) x.2 (fun i => (S.κ x i)⁻¹)
 
+  timed : Nonempty S.Timed
+
 variable {S : MotionCharts n T F}
 
 theorem InGaussCoordinates.jet_radii (M : InGaussCoordinates S u)
@@ -85,33 +87,43 @@ structure ReciprocalMotion (S : MotionCharts n T F) (u : ℝ → Ambient n → �
   formula : ∀ x, (S.datum x).φ = ParabolicCurvature.Evolution.phi P
   outer : ∀ x, (S.speed x).Φ = fun y => -y⁻¹
 
+theorem ReciprocalMotion.speed_eq (M : ReciprocalMotion S u P)
+    (E : ExtendedSpeed .reciprocal F f G Ω) (hF : Assumption31i F)
+    (hp : EuclideanData P a b) (hf : Agrees f P a b)
+    (H : Flow G Ω (Icc 0 T) u) (h₀ : u 0 = fun _ => a) (x : Cylinder n T) :
+    G (data (u x.1) x.2.val) = S.speedValue x := by
+  have hb := height_bounds E hF (barriers_of_agrees hp hf) H h₀ x.1.prop x.2
+  rw [E.spectral.represents.value _ (H.eqn x.1 x.1.prop x.2).1 _ (M.jet_radii H x),
+    Slab.speedValue,velocity,Curvature.speed,Function.comp_apply,M.outer,S.value,
+    Datum.value,Function.comp_apply,M.formula, args,M.support,M.image,M.normal,
+    ParabolicCurvature.Evolution.phi_eq]
+  change (F (fun i => ((S.κ x i)⁻¹)⁻¹))⁻¹ -
+    (f (u x.1 x.2.val,position (data (u x.1) x.2.val),x.2.val))⁻¹ = _
+  rw [hf _ hb.1 _ hb.2 x.2, inv_inv]
+  simp only [inv_inv]
+  ring
+
+/-- At the start of Lemma 5.2, the inner sphere is a lower barrier.
+Lemma 4.1 propagates the sign in the local charts of the normal motion. -/
 theorem ReciprocalMotion.euclidean (M : ReciprocalMotion S u P)
     (E : ExtendedSpeed .reciprocal F f G Ω) (hF : Assumption31i F)
     (hp : EuclideanData P a b) (hf : Agrees f P a b)
-    (H : Flow G Ω (Icc 0 T) u) (hT : 0 < T) (h₀ : u 0 = fun _ => a) :
+    (H : Flow G Ω (Icc 0 T) u) (h₀ : u 0 = fun _ => a) :
     S.Euclidean P a b := by
   have B := barriers_of_agrees hp hf
   have hb (x : Cylinder n T) := height_bounds E hF B H h₀ x.1.prop x.2
-  refine ⟨⟨M.flat,M.riemannian,M.metric,M.origin,?_,?_,M.formula,M.outer⟩,?_⟩
-  · intro x
-    rw [M.support]
-    exact (hb x).1
-  · intro x
-    rw [M.image]
-    exact (hb x).2
-  intro x
-  have hh := (flow_sign E hF B H h₀ hT x.2).2 x.1 x.1.prop
-  have h₁ := E.spectral.represents.value _ (H.eqn x.1 x.1.prop x.2).1 _ (M.jet_radii H x)
-  have he : angle x.2.val = x.2.val := by simp [angle]
-  rw [h₁] at hh
-  change 0 ≤ (F (fun i => ((S.κ x i)⁻¹)⁻¹))⁻¹ - (f (u x.1 x.2.val,position (data (u x.1) x.2.val),x.2.val))⁻¹ at hh
-  rw [hf _ (hb x).1 _ (hb x).2 x.2, inv_inv] at hh
-  simp only [inv_inv] at hh
-  rw [velocity,Curvature.speed,Function.comp_apply,M.outer,S.value,Datum.value,
-    Function.comp_apply,M.formula, ParabolicCurvature.Evolution.phi,args]
-  simp only [M.support,M.image,M.normal,he]
-  linarith only [hh]
-
+  have he : S.Annulus P a b := by
+    refine ⟨M.flat,M.riemannian,M.metric,M.origin,?_,?_,M.formula,M.outer⟩
+    · intro x
+      rw [M.support]
+      exact (hb x).1
+    · intro x
+      rw [M.image]
+      exact (hb x).2
+  obtain ⟨ht⟩ := M.timed
+  refine he.euclidean ht hF hp ?_ (M.round h₀)
+  intro x hx
+  rw [M.image,M.initial x hx,h₀,constant_position,M.normal]
 
 /-- The extension of the operator and the local normal charts needed to
 pass from (5.5) to the geometric evolution in Section 4. -/
@@ -126,7 +138,7 @@ structure Realization (F : (Fin n → ℝ) → ℝ) (P : PrescribedData n) (a b 
 
 theorem Realization.control (R : Realization F P a b)
     (hF : Assumption31i F) (hi : Assumption31ii F) (hp : EuclideanData P a b) :
-    CurvatureControl R.G R.Ω a := by
+    MotionControl R.G R.Ω a := by
   obtain ⟨ℓ,L,hℓ,hL,hest⟩ := Slab.round_estimate_3_2 hF hi hp
   refine ⟨L⁻¹,ℓ⁻¹,inv_pos.mpr hL,inv_pos.mpr hℓ,?_⟩
   intro T hT u hu H t ht x
@@ -136,9 +148,10 @@ theorem Realization.control (R : Realization F P a b)
   let p : Cylinder n b' := (⟨t,ht.1,hb'.le⟩,x)
   have H' : Flow R.G R.Ω (Icc 0 b') u :=
     H.restrict (Icc_subset_Icc_right hbT.le) (fun _ _ => rfl)
-  have he := hS.euclidean R.extended hF hp R.agrees H' ht' hu
+  have he := hS.euclidean R.extended hF hp R.agrees H' hu
   have hh := hest S he (hS.round hu) p
-  refine ⟨_,hS.jet_radii H' p,fun i => ?_⟩
+  refine ⟨?_,_,hS.jet_radii H' p,fun i => ?_⟩
+  · exact (he.expanding p).trans_eq (hS.speed_eq R.extended hF hp R.agrees H' hu p).symm
   exact ⟨inv_anti₀ (S.convex p i) (hh i).2,inv_anti₀ hℓ (hh i).1⟩
 
 end Analysis

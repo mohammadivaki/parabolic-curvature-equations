@@ -124,26 +124,30 @@ theorem uniform_strict : ∃ ε : ℝ, 0 < ε ∧ ∀ p ∈ (evaluations n a b),
 
 set_option maxHeartbeats 600000 in
 theorem uniform : ∃ C : ℝ, 1 ≤ C ∧ ∀ p ∈ (evaluations n a b), majorant φ p ≤ C := by
-  have hc : ContinuousOn (majorant φ) (evaluations n a b) := by
+  obtain ⟨C,hC,hφ⟩ := compact_argument_bounds (a:=1) (b:=cosh b)
+    (compact_annulus n a b) (HyperbolicMotion.compact n 0 b)
+    h.smooth (fun p hp => (h.negative p hp).ne)
+  let g (p : Evaluation n) := max (max (linear φ p) (constant φ p)) |drift φ p|
+  have hc : ContinuousOn g (evaluations n a b) := by
     intro p hp
     have hu := h.smooth p.1 hp.1
     have hv := hu.fderiv_right (m:=∞) (by simp)
     have hw := hv.fderiv_right (m:=∞) (by simp)
-    have h₀ : ContinuousAt (fun q : Evaluation n => φ q.1) p :=
-      hu.continuousAt.comp continuousAt_fst
     have h₁ : ContinuousAt (fun q : Evaluation n => fderiv ℝ φ q.1) p :=
       hv.continuousAt.comp continuousAt_fst
     have h₂ : ContinuousAt (fun q : Evaluation n => fderiv ℝ (fderiv ℝ φ) q.1) p :=
       hw.continuousAt.comp continuousAt_fst
-    have hh := h₀.abs.max (h₀.neg.inv₀ (neg_pos.mpr (h.negative _ hp.1)).ne')
     apply ContinuousAt.continuousWithinAt
-    refine hh.max ?_
     change ContinuousAt (fun q : Evaluation n => max (max (linear φ q) (constant φ q)) |drift φ q|) p
     unfold linear constant drift rho axial
     dsimp only
     fun_prop
   obtain ⟨B,hB⟩ := (compact_evaluations n a b).bddAbove_image hc
-  exact ⟨max 1 B,le_max_left _ _,fun p hp => le_max_of_le_right (hB ⟨p,hp,rfl⟩)⟩
+  refine ⟨max C B,le_max_of_le_left hC,fun p hp => ?_⟩
+  obtain ⟨hu,hv⟩ := hφ p.1 hp.1
+  refine max_le (le_max_of_le_left (max_le hu ?_)) (le_max_of_le_right (hB ⟨p,hp,rfl⟩))
+  rw [inv_neg]
+  exact (neg_le_abs _).trans hv
 
 end Data
 

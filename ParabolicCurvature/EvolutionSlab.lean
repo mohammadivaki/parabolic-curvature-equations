@@ -1,4 +1,4 @@
-import ParabolicCurvature.EvolutionLog
+import ParabolicCurvature.EvolutionUpper
 
 /-! # A compact time interval of a strictly convex motion
 
@@ -116,7 +116,7 @@ theorem weighted_trace_bound (hn : 0 < n) (hδ : 0 < δ) (hd : ∀ x, 2 * δ ≤
     (hH : ∀ x, S.theta x ≤ H) (hA : 0 ≤ A)
     (h₀ : ∀ x ∈ S.initial, S.B x ≤ A)
     (h : ∀ x ∉ S.initial,
-      PastMax (S.chart x) (fun y => traceB (S.inv x) y / ((S.radial x).theta y - δ)) →
+      PastMax (S.chart x) (fun y => logTest δ (traceB (S.inv x) y) ((S.radial x).theta y)) →
         S.B x ≤ R) (y : M) : S.B y ≤ max A R / δ * H := by
   have hh (x : M) : δ ≤ S.theta x - δ := by linarith [hd x]
   have hp (x : M) := hδ.trans_le (hh x)
@@ -129,8 +129,8 @@ theorem weighted_trace_bound (hn : 0 < n) (hδ : 0 < δ) (hd : ∀ x, 2 * δ ≤
   have hx : S.B x ≤ max A R := by
     by_cases hx : x ∈ S.initial
     · exact le_max_of_le_left (h₀ x hx)
-    exact le_max_of_le_right (h x hx (S.trace_maximum (fun u v => u / (v - δ)) hx
-      (fun z => hm (show z ∈ univ from trivial))))
+    exact le_max_of_le_right (h x hx (S.trace_maximum (logTest δ) hx
+      (fun z => hw (show z ∈ univ from trivial))))
   have he := hA.trans (le_max_left A R)
   have ht := (hm (show y ∈ univ from trivial)).trans (div_le_div₀ he hx hδ (hh x))
   exact ((div_le_iff₀ (hp y)).mp ht).trans (mul_le_mul_of_nonneg_left

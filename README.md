@@ -30,7 +30,9 @@ The numbering follows the published article. The declarations belong to the name
 
 **Remark 3.10, page 11.** Put $h=\psi s^{p-1}$. Since $h_\theta+nG\tan\theta-G_\theta=kh\tan\theta$, the coefficient of the subtracted square is $(k+1)/(kh)$. The printed denominator is missing the factor $k$. The next display uses the correct factor. The [calculation](ParabolicCurvature/LatitudeIntegral.lean) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean) give the conclusion of the remark.
 
-**Remaining constructions.** For the curved cases of Theorem 3.2, the radial operator, its moving principal frames and the passage to the dual equation remain explicit hypotheses. Corollary 3.6 inherits the spherical hypotheses. Theorem 3.16 requires the de Sitter operator, its geometric formulas and the moving frames. The [proof guide](PROOFS.md#curved-ambient-spaces) gives the precise dependencies.
+**Theorem 3.16, (5.7).** Write $F\geq f\geq c_0>0$. The constant $c_0$ need not equal the multiplier $c$ in $f=cs^{1-q}\phi(\nu)$. The [lower bound](ParabolicCurvature/DeSitterPowerData.lean) follows from positivity on the compact range furnished by Lemma 5.1.
+
+**Remaining constructions.** For the curved cases of Theorem 3.2, the radial operator, the moving principal frames and the passage to the dual equation remain explicit hypotheses. The two coordinate descriptions must agree on the principal curvatures and the prescribed function. Corollary 3.6 inherits the spherical hypotheses. Theorem 3.16 requires the de Sitter operator, its geometric formulas and the moving frames. The [proof guide](PROOFS.md#curved-ambient-spaces) gives the precise dependencies.
 
 ## Build and Verification
 

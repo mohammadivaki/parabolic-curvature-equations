@@ -1,4 +1,4 @@
-import ParabolicCurvature.DirectConcavity
+import ParabolicCurvature.Quotient
 import ChristoffelMinkowski.Radii
 
 /-! # Assumption 3.9 for the quotients in Remark 3.15 -/
@@ -50,5 +50,27 @@ theorem normalizedRatio_structure (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
     Assumption39 (normalizedRatio (n:=n) k ℓ) :=
   ⟨normalizedRatio_structure_i hkl hℓ,normalizedRatio_concave hkl hℓ,
     normalizedRatio_inverse_concave hkl hℓ⟩
+
+theorem normalizedRatio_mem_lambda (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
+    Lambda (normalizedRatio (n:=n) k ℓ) := by
+  let c := (ratioScale n k ℓ)^(((ℓ-k:ℕ):ℝ)⁻¹)
+  let γ := ((ℓ-k:ℕ):ℝ)+1
+  have hc : 0 < c := Real.rpow_pos_of_pos (ratioScale_pos hkl hℓ) _
+  refine ⟨γ,fun ε hε ↦ ?_⟩
+  obtain ⟨C,hC,h⟩ := lemma_3_14 hk hkl hℓ ε hε
+  refine ⟨c * C / c^γ,by positivity,fun x hx i ↦ ?_⟩
+  have hd := ((quotient_smooth (hkl.le.trans hℓ) hℓ).contDiffAt
+    ((gammaPlus_open n).mem_nhds hx.1)).differentiableAt (by simp)
+  have he : normalizedRatio k ℓ =ᶠ[𝓝 x] fun y => c * quotient k ℓ y :=
+    ((gammaPlus_open n).eventually_mem hx.1).mono fun _ hy => normalizedRatio_mul hkl hℓ hy
+  have hq : 0 < quotient k ℓ x := by
+    rw [quotient_scaled]
+    exact scaled_positive (hkl.le.trans hℓ) hℓ one_pos hx.1
+  have hp : partialCurvature (normalizedRatio k ℓ) x i = c * partialCurvature (quotient k ℓ) x i := by
+    rw [partialCurvature,he.fderiv_eq,(hd.hasFDerivAt.const_mul c).fderiv]
+    rfl
+  rw [hp,he.self_of_nhds,Real.mul_rpow hc.le hq.le,← mul_assoc,div_mul_cancel₀ _ (Real.rpow_pos_of_pos hc γ).ne',
+    mul_assoc,mul_assoc]
+  exact mul_le_mul_of_nonneg_left (h x hx i) hc.le
 
 end ParabolicCurvature

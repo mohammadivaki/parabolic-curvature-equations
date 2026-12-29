@@ -1,4 +1,4 @@
-import ParabolicCurvature.QuotientBounds
+import ParabolicCurvature.DirectConcavity
 
 /-! # Lemma 3.14 of Bryan–Ivaki–Scheuer
 
@@ -43,21 +43,36 @@ theorem quotient_sum_identity (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n)
   rw [quotient_scaled]
   exact sum_weighted_partial hk hkl hℓ one_pos hκ
 
+/-- Strict monotonicity of the normalized quotient gives the sign of
+each summand independently of the normalization. -/
+theorem scaled_partial_pos (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) (hc : 0 < c)
+    (hκ : κ ∈ gammaPlus n) (i : Fin n) :
+    0 < partialCurvature (scaledQuotient k ℓ c) κ i := by
+  have hd : 0 < ((ℓ-k:ℕ):ℝ) := by exact_mod_cast Nat.sub_pos_of_lt hkl
+  have hp := normalizedRatio_partial_pos hkl hℓ hκ i
+  have hs : 0 < partialCurvature (scaledQuotient k ℓ (ratioScale n k ℓ)) κ i := by
+    rw [partialCurvature,← (normalizedRatio_near hkl hℓ hκ).fderiv_eq]
+    exact hp
+  have hr := ratioScale_pos hkl hℓ
+  have he := mul_pos hd hs
+  rw [scaled_partial hk hkl hℓ hr hκ i] at he
+  have hv := pos_of_mul_pos_right he (scaled_positive (hkl.le.trans hℓ) hℓ hr hκ).le
+  apply pos_of_mul_pos_right _ hd.le
+  rw [scaled_partial hk hkl hℓ hc hκ i]
+  exact mul_pos (scaled_positive (hkl.le.trans hℓ) hℓ hc hκ) hv
+
+theorem scaled_term_nonneg (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) (hc : 0 < c)
+    (hκ : κ ∈ gammaPlus n) (i : Fin n) :
+    0 ≤ partialCurvature (scaledQuotient k ℓ c) κ i * κ i ^ 2 :=
+  mul_nonneg (scaled_partial_pos hk hkl hℓ hc hκ i).le (sq_nonneg _)
+
 theorem scaled_lambda (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) (hc : 0 < c) :
     LambdaExponent (scaledQuotient (n:=n) k ℓ c) (((ℓ-k:ℕ):ℝ)+1) := by
   intro ε hε
-  exact ⟨_,quotientConstant_pos hk hkl hℓ hc hε,fun _ hκ ↦
-    scaled_component_bound hk hkl hℓ hc hε hκ⟩
-
-/-- Lemma 3.14, with the exponent from the proof. -/
-theorem lemma_3_14 (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
-    LambdaExponent (quotient (n:=n) k ℓ) (((ℓ-k:ℕ):ℝ)+1) := by
-  rw [quotient_scaled]
-  exact scaled_lambda hk hkl hℓ one_pos
-
-theorem quotient_mem_lambda (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
-    Lambda (quotient (n:=n) k ℓ) :=
-  ⟨_,lemma_3_14 hk hkl hℓ⟩
+  refine ⟨((k:ℝ)+1) * quotientConstant n k ℓ c ε,
+    mul_pos (by positivity) (quotientConstant_pos hk hkl hℓ hc hε),fun κ hκ i ↦ ?_⟩
+  exact (Finset.single_le_sum (fun j _ ↦ scaled_term_nonneg hk hkl hℓ hc hκ.1 j)
+    (Finset.mem_univ i)).trans (scaled_sum_bound hk hkl hℓ hc hε hκ)
 
 /-- The contraction appearing in the proof of Lemma 3.14. -/
 theorem lemma_3_14_contraction (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n)
@@ -66,6 +81,23 @@ theorem lemma_3_14_contraction (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n)
       ((k:ℝ)+1) * quotientConstant n k ℓ 1 ε * quotient k ℓ κ ^ (((ℓ-k:ℕ):ℝ)+1) := by
   rw [quotient_scaled]
   exact scaled_sum_bound hk hkl hℓ one_pos hε hκ
+
+/-- Lemma 3.14. Each summand is nonnegative, so the estimate of the
+contraction gives Definition 3.12 with the same exponent. -/
+theorem lemma_3_14 (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
+    LambdaExponent (quotient (n:=n) k ℓ) (((ℓ-k:ℕ):ℝ)+1) := by
+  intro ε hε
+  refine ⟨((k:ℝ)+1) * quotientConstant n k ℓ 1 ε,
+    mul_pos (by positivity) (quotientConstant_pos hk hkl hℓ one_pos hε),fun κ hκ i ↦ ?_⟩
+  have hnonneg (j : Fin n) : 0 ≤ partialCurvature (quotient k ℓ) κ j * κ j ^ 2 := by
+    rw [quotient_scaled]
+    exact scaled_term_nonneg hk hkl hℓ one_pos hκ.1 j
+  exact (Finset.single_le_sum (fun j _ ↦ hnonneg j) (Finset.mem_univ i)).trans
+    (lemma_3_14_contraction hk hkl hℓ hε hκ)
+
+theorem quotient_mem_lambda (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :
+    Lambda (quotient (n:=n) k ℓ) :=
+  ⟨_,lemma_3_14 hk hkl hℓ⟩
 
 /-- The same assertion with σⱼ divided by the binomial coefficient. -/
 theorem lemma_3_14_normalized (hk : 1 ≤ k) (hkl : k < ℓ) (hℓ : ℓ ≤ n) :

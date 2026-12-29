@@ -31,22 +31,10 @@ theorem powerDatum_reg (h : PositiveSmooth ψ) (q : ℝ) (ha : 0 < a)
 theorem powerDatum_bounds (h : PositiveSmooth ψ) (q : ℝ) (ha : 0 < a) :
     ∃ C : ℝ, 0 < C ∧ ∀ p ∈ rangeSet n a b, |powerDatum ψ q p| ≤ C ∧
       (powerDatum ψ q p)⁻¹ ≤ C ∧ ‖fderiv ℝ (powerDatum ψ q) p‖ ≤ C ∧ ‖fderiv ℝ (fderiv ℝ (powerDatum ψ q)) p‖ ≤ C := by
-  let g (p : Args (Ambient n)) := max (max |powerDatum ψ q p| ((powerDatum ψ q p)⁻¹))
-    (max ‖fderiv ℝ (powerDatum ψ q) p‖ ‖fderiv ℝ (fderiv ℝ (powerDatum ψ q)) p‖)
-  have hc : ContinuousOn g (rangeSet n a b) := by
-    intro p hp
-    have h₀ := (powerDatum_reg h q ha hp).2
-    have h₁ := h₀.fderiv_right (m:=∞) (by simp)
-    have h₂ := h₁.fderiv_right (m:=∞) (by simp)
-    have hh := h₀.continuousAt
-    exact ((hh.abs.max (hh.inv₀ (powerDatum_reg h q ha hp).1.ne')).max
-      (h₁.continuousAt.norm.max h₂.continuousAt.norm)).mono_left nhdsWithin_le_nhds
-  obtain ⟨B,hB⟩ := (compact_rangeSet n a b).bddAbove_image hc
-  refine ⟨max 1 B,lt_max_of_lt_left one_pos,fun p hp => ?_⟩
-  have he : g p ≤ max 1 B := le_max_of_le_right (hB ⟨p,hp,rfl⟩)
-  simp only [g,max_le_iff] at he
-  exact ⟨he.1.1,he.1.2,he.2⟩
-
-
+  refine euclidean_datum_bounds (g:=fun p => (powerDatum ψ q p)⁻¹)
+    (fun _ hp => (powerDatum_reg h q ha hp).2) ?_
+  intro p hp
+  obtain ⟨hu,hs⟩ := powerDatum_reg h q ha hp
+  exact (hs.continuousAt.inv₀ hu.ne').continuousWithinAt
 
 end ParabolicCurvature.Evolution

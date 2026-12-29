@@ -1,3 +1,4 @@
+import ParabolicCurvature.Gradient
 import ParabolicCurvature.EvolutionCurvedHyperboloid
 
 /-! # The de Sitter geometry of Lemma 5.1
@@ -160,11 +161,23 @@ theorem maximum {x : M} (hx : x ∉ S.initial) (hm : ∀ y, S.support y ≤ S.su
   exact (mul_eq_zero.mp he).resolve_left (S.convex x i).ne'
 
 
-theorem support_le [CompactSpace M] (ha : 0 < a)
-    (h₀ : ∀ x ∈ S.initial, S.support x ≤ cosh b) (y : M) : S.support y ≤ cosh b := by
-  obtain ⟨x,_,hm⟩ := isCompact_univ.exists_isMaxOn ⟨y,trivial⟩ h.continuous.continuousOn
-  have hh (z) : S.support z ≤ S.support x := hm (show z ∈ univ from trivial)
-  refine (hh y).trans ?_
+/-- For σ = -1 the upper estimate is the bound on 1/v.
+The warping function is ϑ = √(1 + (ϑ′)²). -/
+theorem first_order [CompactSpace M] (ha : 0 < a)
+    (h₀ : ∀ x ∈ S.initial, S.support x ≤ cosh b) (y : M) :
+    let w := Real.sqrt (1 + S.theta y ^ 2)
+    w / S.support y + (w / S.support y)⁻¹ ≤ 2*(cosh b / 1) ∧
+      S.support y ∈ Icc 1 (cosh b) := by
+  let w := fun x => Real.sqrt (1 + S.theta x ^ 2)
+  have hw (x) : w x ∈ Icc 1 (cosh b) := by
+    have ht := h.theta_mem x
+    refine ⟨Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg (S.theta x)]),
+      Real.sqrt_le_iff.mpr ⟨(cosh_pos b).le,?_⟩⟩
+    linarith only [cosh_sq_sub_sinh_sq b,pow_le_pow_left₀
+      ((sinh_pos_iff.mpr ha).le.trans ht.1) ht.2 2]
+  refine lemma_5_1_i_strict one_pos hw h.orientation h.continuous
+    (fun x _ => h.support_ge x) ?_ y
+  intro x hh
   by_cases hx : x ∈ S.initial
   · exact h₀ x hx
   rw [← sq_le_sq₀ (h.orientation x).le (cosh_pos b).le,h.components]
@@ -173,6 +186,10 @@ theorem support_le [CompactSpace M] (ha : 0 < a)
   have ht := h.theta_mem x
   linarith only [cosh_sq_sub_sinh_sq b,pow_le_pow_left₀
     ((sinh_pos_iff.mpr ha).le.trans ht.1) ht.2 2]
+
+theorem support_le [CompactSpace M] (ha : 0 < a)
+    (h₀ : ∀ x ∈ S.initial, S.support x ≤ cosh b) (y : M) : S.support y ≤ cosh b :=
+  (h.first_order ha h₀ y).2.2
 
 end DeSitter
 end Slab

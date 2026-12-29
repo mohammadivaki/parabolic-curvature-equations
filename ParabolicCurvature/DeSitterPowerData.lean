@@ -95,26 +95,30 @@ def majorant (φ : SphericalDatum n) (p : Zone.Evaluation n) :=
 theorem coefficient_bounds (b : ℝ) (hc : 0 < c) (h : HyperbolicTest ψ q) :
     ∃ C : ℝ, 0 < C ∧ ∀ p ∈ evaluations n b, majorant (datum c q ψ) p ≤ C := by
   let φ := datum c q ψ
-  have hh : ContinuousOn (majorant φ) (evaluations n b) := by
+  obtain ⟨C,hC,hφ⟩ := compact_argument_bounds (a:=1) (b:=cosh b)
+    (isCompact_closedBall (0 : Ambient (n+1)) (1 + 2*cosh b)) (HyperbolicMotion.compact n 0 b)
+    (φ:=φ) (fun _ hp => (datum_reg hc h hp).2) (fun _ hp => (datum_reg hc h hp).1.ne')
+  let g (p : Zone.Evaluation n) := max (max |linear φ p| (constant φ p)) |drift φ p|
+  have hh : ContinuousOn g (evaluations n b) := by
     intro p hp
-    obtain ⟨hu,hs⟩ := datum_reg hc h hp.1
+    obtain ⟨_,hs⟩ := datum_reg hc h hp.1
     have hv := hs.fderiv_right (m:=∞) (by simp)
     have hw := hv.fderiv_right (m:=∞) (by simp)
-    have h₀ : ContinuousAt (fun z : Zone.Evaluation n ↦ φ z.1) p :=
-      hs.continuousAt.comp continuousAt_fst
     have h₁ : ContinuousAt (fun z : Zone.Evaluation n ↦ fderiv ℝ φ z.1) p :=
       hv.continuousAt.comp continuousAt_fst
     have h₂ : ContinuousAt (fun z : Zone.Evaluation n ↦ fderiv ℝ (fderiv ℝ φ) z.1) p :=
       hw.continuousAt.comp continuousAt_fst
     apply ContinuousAt.continuousWithinAt
-    refine (h₀.max (h₀.inv₀ hu.ne')).max ?_
     change ContinuousAt (fun z : Zone.Evaluation n ↦
       max (max |linear φ z| (constant φ z)) |drift φ z|) p
     unfold linear constant drift axial
     dsimp only
     fun_prop
   obtain ⟨B,hB⟩ := (compact n b).bddAbove_image hh
-  exact ⟨max 1 B,lt_max_of_lt_left one_pos,fun p hp ↦ le_max_of_le_right (hB ⟨p,hp,rfl⟩)⟩
+  refine ⟨max C B,lt_max_of_lt_left (zero_lt_one.trans_le hC),fun p hp ↦ ?_⟩
+  obtain ⟨hu,hv⟩ := hφ p.1 hp.1
+  exact max_le (le_max_of_le_left (max_le ((le_abs_self _).trans hu) ((le_abs_self _).trans hv)))
+    (le_max_of_le_right (hB ⟨p,hp,rfl⟩))
 
 variable {M U : Type} [TopologicalSpace M] [CompactSpace M] [NormedAddCommGroup U]
     [NormedSpace ℝ U] {S : Slab M U (Ambient (n+1)) F}

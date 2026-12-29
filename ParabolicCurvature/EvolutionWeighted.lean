@@ -1,10 +1,10 @@
 import ParabolicCurvature.EvolutionEstimate
-import ParabolicCurvature.Maximum
+import ParabolicCurvature.EvolutionLog
 
 /-! # Maximum tests for the sum of the principal radii
 
-The tests use B and B / (ϑ′ − δ). The latter has the same maxima as
-log B − log (ϑ′ − δ), and the quotient cancels the gradient terms exactly.
+The tests are B and log B + α(ϑ′). Equation (5.4) cancels the gradient
+squares and gives the sign of the coefficient of the trace of Fᵢⱼ.
 -/
 noncomputable section
 open Filter Topology
@@ -37,14 +37,15 @@ theorem weighted_trace (h : c.Motion (velocity d f)) (hb : Inverse c b)
     (hxx : ∀ i, c.K * (velocity d f c.z - f.prime * f.value c.z) + d.xx i ≤ -a)
     (hl : ∀ i, d.linearPart i ≤ M) (hc : ∀ i, d.constantPart i ≤ C)
     (hd : δ < r.theta c.z)
-    (hm : PastMax c (fun y => traceB b y / (r.theta y - δ))) :
+    (hm : PastMax c (fun y => logTest δ (traceB b y) (r.theta y))) :
     a * ((traceB b c.z)^2 / n) ≤
       (-c.σ * f.prime * f.square + M +
         (-c.K * δ * f.prime * f.tr -
           c.K * (velocity d f c.z + f.prime * f.value c.z) * c.B (c.N c.z) r.pole -
           driftTheta d) / (r.theta c.z - δ)) * traceB b c.z +
       n * (c.σ * (f.prime * f.value c.z + velocity d f c.z) + C) := by
-  obtain ⟨hlb,hdb⟩ := f.weighted_maximum hp hw hb.trace_reg (r.theta_reg h.toFrame) hd hm
+  obtain ⟨hlb,hdb⟩ := f.logarithmic_maximum hp hw hb.trace_reg (r.theta_reg h.toFrame)
+    (trace_pos hb h.toFrame hk hn) hd hm
   have he : traceB b c.z / (r.theta c.z - δ) *
       (f.L r.theta + driftTheta d) ≤ driftL d f (traceB b) := by
     rw [driftL,driftTheta,mul_add,Finset.mul_sum]
@@ -58,9 +59,10 @@ theorem weighted_trace (h : c.Motion (velocity d f)) (hb : Inverse c b)
       c.K * f.prime * f.tr * traceB b c.z - traceB b c.z / (r.theta c.z - δ) *
       (c.K * (velocity d f c.z + f.prime * f.value c.z) * c.B (c.N c.z) r.pole +
         c.K * f.prime * f.tr * r.theta c.z + driftTheta d) := by
-    have := sub_pos.mpr hd
-    field_simp
-    ring
+    have hα := (equation_5_4 hd).2.1
+    rw [alpha_deriv hd] at hα
+    simp only [div_eq_mul_inv] at hα ⊢
+    linear_combination -c.K * f.prime * f.tr * traceB b c.z * hα
   rw [add_mul _ (_ / _),heq]
   linarith only [ht]
 

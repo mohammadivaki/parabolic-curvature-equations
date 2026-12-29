@@ -4,13 +4,13 @@ Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8
 Lake version 5.0.0-src+8ace68f (Lean version 4.37.0)
 
 $ lake build
-Build completed successfully (12701 jobs).
+Build completed successfully (12705 jobs).
 
 $ lake env lean Verify.lean
 Lean generated the runtime implementation ParabolicCurvature.Analysis.Law.ctorIdx._impl.
 Lean generated the runtime implementation ParabolicCurvature.Analysis.CurvedLaw.ctorIdx._impl.
 Lean generated the runtime implementation ParabolicCurvature.Invariants.factor._unsafe_rec.
-Checked 4333 declarations, including 2990 theorems, in 271 modules.
+Checked 4439 declarations, including 3085 theorems, in 272 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
 Checked 5 proof dependencies of ParabolicCurvature.corollary_3_4.
 Checked 4 proof dependencies of ParabolicCurvature.corollary_3_5_dual.
@@ -18,22 +18,29 @@ Checked 4 proof dependencies of ParabolicCurvature.corollary_3_5_lp.
 Checked 19 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_euclidean.
 Checked 4 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_motion_of_schwarz.
 Checked 3 proof dependencies of ParabolicCurvature.Analysis.theorem_3_7_root.
-Checked 6 proof dependencies of ParabolicCurvature.Analysis.theorem_3_13_ratio.
-Checked 9 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_16.
-Checked 4 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere.
-Checked 4 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic.
-Checked 4 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter.
+Checked 11 proof dependencies of ParabolicCurvature.Analysis.theorem_3_13_ratio.
+Checked 16 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_16.
+Checked 12 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_sphere.
+Checked 8 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_hyperbolic.
+Checked 12 proof dependencies of ParabolicCurvature.Evolution.Slab.round_estimate_3_2_deSitter.
 Checked 4 proof dependencies of ParabolicCurvature.Analysis.RadialEquation.continuation.
-Checked 8 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_sphere.
-Checked 8 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_hyperbolic.
-Checked 8 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_deSitter.
+Checked 12 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_sphere.
+Checked 12 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_hyperbolic.
+Checked 12 proof dependencies of ParabolicCurvature.Analysis.theorem_3_2_deSitter.
 Checked 4 proof dependencies of ParabolicCurvature.Analysis.corollary_3_6.
-Checked 8 proof dependencies of ParabolicCurvature.theorem_3_16_of_radial.
-Checked 8 proof dependencies of ParabolicCurvature.Latitude.remark_3_10.
+Checked 15 proof dependencies of ParabolicCurvature.theorem_3_16_of_radial.
+Checked 10 proof dependencies of ParabolicCurvature.Latitude.remark_3_10.
 Checked 8 proof dependencies of ParabolicCurvature.symmetric_factorization.
-Checked 6 proof dependencies of ParabolicCurvature.theorem_3_2_euclidean.
-Checked 4 proof dependencies of ParabolicCurvature.theorem_3_7.
-Checked 5 proof dependencies of ParabolicCurvature.theorem_3_13.
+Checked 15 proof dependencies of ParabolicCurvature.theorem_3_2_euclidean.
+Checked 13 proof dependencies of ParabolicCurvature.theorem_3_7.
+Checked 17 proof dependencies of ParabolicCurvature.theorem_3_13.
+Checked 5 proof dependencies of ParabolicCurvature.Evolution.lemma_4_2.
+Checked 7 proof dependencies of ParabolicCurvature.lemma_3_14.
+Checked 5 proof dependencies of ParabolicCurvature.Latitude.Rotational.G_pole_limits.
+Checked 2 proof dependencies of ParabolicCurvature.Latitude.Rotational.firey_ii.
+Checked 3 proof dependencies of ParabolicCurvature.Evolution.equation_5_6.
+Checked 2 proof dependencies of ParabolicCurvature.lemma_5_1_i.
+Checked 4 proof dependencies of ParabolicCurvature.lemma_5_3.
 'ParabolicCurvature.corollary_3_4' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.corollary_3_5_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.corollary_3_5_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -60,10 +67,17 @@ Checked 5 proof dependencies of ParabolicCurvature.theorem_3_13.
 'ParabolicCurvature.theorem_3_2_euclidean' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.theorem_3_7' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ParabolicCurvature.theorem_3_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.Evolution.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.lemma_3_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.Latitude.Rotational.G_pole_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.Latitude.Rotational.firey_ii' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.Evolution.equation_5_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.lemma_5_1_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ParabolicCurvature.lemma_5_3' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 $ lake env lean --run Replay.lean
-Found 32 repeated entries with identical declarations.
+Found 40 repeated entries with identical declarations.
 Declarations identical to external imports: 0.
-Replaying 271 modules over 90 direct external imports.
-Kernel replay passed for 4298 declarations.
+Replaying 272 modules over 92 direct external imports.
+Kernel replay passed for 4396 declarations.
 Lean omitted 3 runtime implementations.

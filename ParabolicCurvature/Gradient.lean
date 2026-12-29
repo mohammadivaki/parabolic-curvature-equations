@@ -41,4 +41,40 @@ theorem lemma_5_1_i (S : WarpedGraph M n σ) (hσ : σ = 1 ∨ σ = -1)
       (show (S.y x)⁻¹ ≤ C by linarith) (S.ps x).le)
   · exact he.symm.trans_le (mul_le_mul (by linarith [inv_pos.mpr hy]) (hw x).2 (S.pw x).le hc.le)
 
+/-- In the strictly convex case the weighted gradient estimates give
+the sharp interval for the support. Here w = ϑ(r) and v = w/s. -/
+theorem lemma_5_1_i_weighted {w s : ℝ} (hl : 0 < l) (hw : w ∈ Icc l L)
+    (hs : 0 < s) (hv : w/s ≤ w/l) (hi : (w/s)⁻¹ ≤ L/w) :
+    w/s + (w/s)⁻¹ ≤ 2*(L/l) ∧ s ∈ Icc l L := by
+  have hp := hl.trans_le hw.1
+  have hvp := div_pos hp hs
+  have he : w / (w/s) = s := by field_simp
+  have hL := hp.trans_le hw.2
+  refine ⟨?_,?_,?_⟩
+  · rw [two_mul]
+    exact add_le_add (hv.trans (div_le_div_of_nonneg_right hw.2 hl.le))
+      (hi.trans (div_le_div_of_nonneg_left hL.le hl hw.1))
+  · have hh := (le_div_iff₀ hl).mp hv
+    exact (le_div_iff₀ hvp).mpr (by rwa [mul_comm]) |>.trans_eq he
+  · rw [inv_div] at hi
+    exact (div_le_div_iff_of_pos_right hp).mp hi
+
+/-- On a compact part of a strictly convex flow, the two weights are
+v/ϑ and ϑ/v. Their extrema occur on the initial slice or at a point
+with vanishing radial gradient. -/
+theorem lemma_5_1_i_strict {s w : M → ℝ} (hl : 0 < l) (hw : ∀ x, w x ∈ Icc l L)
+    (hs : ∀ x, 0 < s x) (hc : Continuous s)
+    (hmin : ∀ x, (∀ y, s x ≤ s y) → l ≤ s x)
+    (hmax : ∀ x, (∀ y, s y ≤ s x) → s x ≤ L) (y : M) :
+    w y / s y + (w y / s y)⁻¹ ≤ 2*(L/l) ∧ s y ∈ Icc l L := by
+  have hp := hl.trans_le (hw y).1
+  refine lemma_5_1_i_weighted hl (hw y) (hs y) ?_ ?_
+  · obtain ⟨x,_,hm⟩ := isCompact_univ.exists_isMinOn ⟨y,trivial⟩ hc.continuousOn
+    have H (z) : s x ≤ s z := hm (show z ∈ univ from trivial)
+    exact div_le_div_of_nonneg_left hp.le hl ((hmin x H).trans (H y))
+  · obtain ⟨x,_,hm⟩ := isCompact_univ.exists_isMaxOn ⟨y,trivial⟩ hc.continuousOn
+    have H (z) : s z ≤ s x := hm (show z ∈ univ from trivial)
+    rw [inv_div]
+    exact div_le_div_of_nonneg_right ((H y).trans (hmax x H)) hp.le
+
 end ParabolicCurvature

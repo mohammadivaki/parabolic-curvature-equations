@@ -139,13 +139,13 @@ theorem radius_initial (hu : u 0 = fun _ => a) (ha : 0 < a) (y : Directions n) :
   rw [h,norm_smul,unit_norm,mul_one,Real.norm_eq_abs,abs_of_pos ha]
 
 theorem radius_integral (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
-    (A : Barriers f a b) (hu : u 0 = fun _ => a) (y : Directions n) :
+    (A : Barriers f a b) (hu : u 0 = fun _ => a) (D : MotionControl G Ω a) (y : Directions n) :
     ∃ r : ℝ, Tendsto (fun t => ρ B t y) atTop (𝓝 r) ∧
       IntegrableOn (speed B G u y) (Ioi 0) ∧ (∫ t in Ioi (0:ℝ), speed B G u y t) = r - a := by
   have hr (t : ℝ) (ht : 0 < t) := radius_bounds B he hs H ho hg E hF A hu ht y
   have hd (t : ℝ) (ht : 0 < t) := radial_time B he hs H ho hg ht y
   have hn (t : ℝ) (ht : 0 < t) : 0 ≤ speed B G u y t := by
-    have hh := (flow_sign E hF A (H (t+1) (by positivity)) hu (by positivity)
+    have hh := (flow_sign D (H (t+1) (by positivity)) hu (by positivity)
       (normal B t y)).2 _ ⟨ht.le,(lt_add_one _).le⟩
     exact mul_nonneg hh (inv_pos.mpr (angle_pos B he hs H ho hg ht y)).le
   have hi := radius_initial B he hu A.inner y

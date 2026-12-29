@@ -1,5 +1,6 @@
 import ParabolicCurvature.EvolutionPower
 import ParabolicCurvature.Euclidean
+import ParabolicCurvature.NormalBounds
 
 /-! # The uniform spatial Hessian inequality in Euclidean space -/
 noncomputable section
@@ -17,12 +18,14 @@ def phi (P : PrescribedData n) (p : Args (Ambient n)) :=
 def rangeSet (n : ℕ) (a b : ℝ) : Set (Args (Ambient n)) :=
   Icc a b ×ˢ ({x | ‖x‖ ∈ Icc a b} ×ˢ Metric.sphere 0 1)
 
-theorem compact_rangeSet (n : ℕ) (a b : ℝ) : IsCompact (rangeSet n a b) := by
-  have hh : IsCompact {x : Ambient n | ‖x‖ ∈ Icc a b} :=
+theorem compact_spatial_annulus (n : ℕ) (a b : ℝ) :
+    IsCompact {x : Ambient n | ‖x‖ ∈ Icc a b} :=
     (isCompact_closedBall (0 : Ambient n) b).of_isClosed_subset
       (isClosed_Icc.preimage continuous_norm)
       (fun x hx => by rw [Metric.mem_closedBall,dist_zero_right]; exact hx.2)
-  exact isCompact_Icc.prod (hh.prod (isCompact_sphere _ _))
+
+theorem compact_rangeSet (n : ℕ) (a b : ℝ) : IsCompact (rangeSet n a b) :=
+  isCompact_Icc.prod ((compact_spatial_annulus n a b).prod (isCompact_sphere _ _))
 
 theorem phi_eq {s : ℝ} {x : Ambient n} (u : Directions n) :
     phi P (s,x,u.val) = -P (s,x,u.val) := by
@@ -88,23 +91,36 @@ theorem uniform_strict (h : EuclideanData P a b) :
   obtain ⟨ε,he,hm⟩ := uniform_negative hc hd hh
   exact ⟨ε,he,fun p hp v hv => hm (p,v) ⟨hp,hv⟩⟩
 
+/-- Lemma 5.1(ii) on the support interval, spatial annulus and sphere
+of normals. The reciprocal is bounded separately by continuity. -/
+theorem euclidean_datum_bounds {f g : Args (Ambient n) → ℝ}
+    (hs : ∀ p ∈ rangeSet n a b, ContDiffAt ℝ ∞ f p)
+    (hg : ContinuousOn g (rangeSet n a b)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ p ∈ rangeSet n a b, |f p| ≤ C ∧
+      g p ≤ C ∧ ‖fderiv ℝ f p‖ ≤ C ∧ ‖fderiv ℝ (fderiv ℝ f) p‖ ≤ C := by
+  have hd := lemma_5_1_ii (l:=a) (L:=b) (compact_spatial_annulus n a b)
+    (isCompact_sphere (0 : Ambient n) 1) hs
+  obtain ⟨C₀,h₀,H₀⟩ := hd 0
+  obtain ⟨C₁,_,H₁⟩ := hd 1
+  obtain ⟨C₂,_,H₂⟩ := hd 2
+  obtain ⟨B,hB⟩ := (compact_rangeSet n a b).bddAbove_image hg
+  refine ⟨max (max C₀ B) (max C₁ C₂),lt_max_of_lt_left (lt_max_of_lt_left h₀),fun p hp => ?_⟩
+  have ht := H₀ _ hp.1 _ hp.2.1 _ hp.2.2
+  have hu := H₁ _ hp.1 _ hp.2.1 _ hp.2.2
+  have hv := H₂ _ hp.1 _ hp.2.1 _ hp.2.2
+  rw [norm_iteratedFDeriv_zero,Real.norm_eq_abs] at ht
+  rw [norm_iteratedFDeriv_one] at hu
+  rw [← norm_iteratedFDeriv_fderiv (n:=1),norm_iteratedFDeriv_one] at hv
+  exact ⟨le_max_of_le_left (le_max_of_le_left ht),
+    le_max_of_le_left (le_max_of_le_right (hB ⟨p,hp,rfl⟩)),
+    le_max_of_le_right (le_max_of_le_left hu),le_max_of_le_right (le_max_of_le_right hv)⟩
+
 theorem phi_bounds (h : EuclideanData P a b) :
     ∃ C : ℝ, 0 < C ∧ ∀ p ∈ rangeSet n a b, |phi P p| ≤ C ∧
       (-phi P p)⁻¹ ≤ C ∧ ‖fderiv ℝ (phi P) p‖ ≤ C ∧ ‖fderiv ℝ (fderiv ℝ (phi P)) p‖ ≤ C := by
-  let g (p : Args (Ambient n)) := max (max |phi P p| ((-phi P p)⁻¹))
-    (max ‖fderiv ℝ (phi P) p‖ ‖fderiv ℝ (fderiv ℝ (phi P)) p‖)
-  have hc : ContinuousOn g (rangeSet n a b) := by
-    intro p hp
-    have h₀ := phi_smooth h hp
-    have h₁ := h₀.fderiv_right (m:=∞) (by simp)
-    have h₂ := h₁.fderiv_right (m:=∞) (by simp)
-    have hh := h₀.continuousAt
-    exact ((hh.abs.max (hh.neg.inv₀ (neg_pos.mpr (phi_neg h hp)).ne')).max
-      (h₁.continuousAt.norm.max h₂.continuousAt.norm)).mono_left nhdsWithin_le_nhds
-  obtain ⟨B,hB⟩ := (compact_rangeSet n a b).bddAbove_image hc
-  refine ⟨max 1 B,lt_max_of_lt_left one_pos,fun p hp => ?_⟩
-  have he : g p ≤ max 1 B := le_max_of_le_right (hB ⟨p,hp,rfl⟩)
-  simp only [g,max_le_iff] at he
-  exact ⟨he.1.1,he.1.2,he.2⟩
+  refine euclidean_datum_bounds (g:=fun p => (-phi P p)⁻¹) (fun _ hp => phi_smooth h hp) ?_
+  intro p hp
+  exact ((phi_smooth h hp).continuousAt.neg.inv₀
+    (neg_pos.mpr (phi_neg h hp)).ne').continuousWithinAt
 
 end ParabolicCurvature.Evolution

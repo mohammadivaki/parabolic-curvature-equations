@@ -16,6 +16,48 @@ variable {c : Chart n U V} {r : c.Radial} {b : MatrixField U n} {d : Datum r} {f
 open Curvature
 variable {q C a ε : ℝ} {φ : V → ℝ} {i : Fin n}
 
+/-- In (5.6) the four remaining terms of the Hessian involve s and ν.
+The five terms containing a spatial derivative vanish. -/
+theorem Power.hessian_blocks (hp : Power d q φ) (i j : Fin n) :
+    let T (l : Fin n) : Args V := (c.κ l * r.rho l,0,0)
+    let N (l : Fin n) : Args V := (0,0,c.κ l • c.E l)
+    d.hess i j = d.H (T j) (T i) + d.H (N j) (T i) +
+      d.H (T j) (N i) + d.H (N j) (N i) := by
+  intro T N
+  have hx (Z : Args V) : d.H (Datum.xDir c j) Z = 0 := by
+    rw [show d.H (Datum.xDir c j) Z = d.H Z (Datum.xDir c j) from
+      (d.smooth.isSymmSndFDerivAt (by simp)).eq _ _]
+    exact hp.hx _ _
+  have he := d.hess_blocks i j
+  change d.hess i j = d.H (Datum.xDir c j) (Datum.xDir c i) +
+    d.H (T j) (Datum.xDir c i) + d.H (N j) (Datum.xDir c i) +
+    d.H (Datum.xDir c j) (T i) + d.H (T j) (T i) + d.H (N j) (T i) +
+    d.H (Datum.xDir c j) (N i) + d.H (T j) (N i) + d.H (N j) (N i) at he
+  simpa only [hp.hx,hx,zero_add,add_zero] using he
+
+/-- Equation (5.6) and its de Sitter counterpart in arbitrary principal
+components. Here T and N are the support and normal parts of the
+differential of (s,x,ν). -/
+theorem equation_5_6 (h : c.Motion (velocity d f)) (hp : Power d q φ)
+    (hΦ : f.Φ = id) (i j : Fin n) :
+    let T (l : Fin n) : Args V := (c.κ l * r.rho l,0,0)
+    let N (l : Fin n) : Args V := (0,0,c.κ l • c.E l)
+    f.tensorL c.A c.κ i j =
+      Chart.δ i j * (c.σ * f.square * c.κ i - c.σ * d.value c.z * c.κ i^2 +
+        c.K * (2 * f.value c.z - d.value c.z) - c.K * f.tr * c.κ i +
+        c.σ * d.ds * r.s c.z * c.κ i^2 - c.σ * d.ds * r.theta c.z * c.κ i +
+        c.K * d.dn (c.X c.z) * c.κ i) +
+      fderiv ℝ (fderiv ℝ f.F) (field c.A c.z)
+        (D (c.e j) (field c.A) c.z) (D (c.e i) (field c.A) c.z) -
+      (d.H (T j) (T i) + d.H (N j) (T i) + d.H (T j) (N i) + d.H (N j) (N i)) -
+      ∑ l, D (c.e l) (c.A i j) c.z * (d.ds * r.rho l + d.dn (c.E l)) := by
+  intro T N
+  obtain ⟨he,h₁,h₂⟩ := outer_identity hΦ
+  rw [lemma_4_2 d f h,hp.hessian_blocks,Datum.lower,hp.dx_zero,
+    reaction,Curvature.quadratic,h₁,h₂,velocity,he]
+  simp only [Datum.drift,T,N]
+  ring
+
 /-- Diagonal part of (5.6) and its space form counterpart. -/
 theorem power_shape (h : c.Motion (velocity d f)) (hp : Power d q φ)
     (hΦ : f.Φ = id) (i : Fin n) :
@@ -23,14 +65,22 @@ theorem power_shape (h : c.Motion (velocity d f)) (hp : Power d q φ)
       (c.σ * f.square - c.K * f.tr - d.linearPart i) * c.κ i +
       c.K * (2 * f.value c.z - d.value c.z) + secondF f i -
       (c.σ * q * d.value c.z + d.yy i) * c.κ i^2 := by
-  obtain ⟨he,h₁,h₂⟩ := outer_identity hΦ
-  have hh := lemma_4_2 d f h i i
+  have hh := equation_5_6 h hp hΦ i i
   rw [f.tensorL_eq h.toFrame] at hh
-  have hv := d.expand i
-  rw [hp.xx_zero,Datum.constantPart,mul_assoc c.σ d.ds,hp.support_partial] at hv
-  rw [driftL,hh,reaction,Curvature.quadratic,secondF,show Chart.δ i i = 1 by simp [Chart.δ],
-    h₁,h₂,velocity,he]
-  linear_combination -hv
+  let T : Args V := (c.κ i * r.rho i,0,0)
+  let N : Args V := (0,0,c.κ i • c.E i)
+  have he : T + N = c.κ i • Datum.yDir r i := by
+    ext <;> simp [T,N,Datum.yDir]
+  have hv : d.H T T + d.H N T + d.H T N + d.H N N = d.yy i * c.κ i^2 := by
+    have hu := congrArg (fun z => d.H z z) he
+    simp only [map_add,map_smul,app_add,app_smul,smul_eq_mul] at hu
+    unfold Datum.yy
+    linear_combination hu
+  dsimp only at hh
+  rw [hv,show Chart.δ i i = 1 by simp [Chart.δ],mul_assoc c.σ d.ds,hp.support_partial] at hh
+  rw [driftL,hh,hp.linear_eq,secondF]
+  simp only [Datum.drift]
+  ring
 
 theorem top_inequality (h : c.Motion (velocity d f)) (hp : Power d q φ)
     (hq : 0 < q * (q-1)) (hΦ : f.Φ = id)

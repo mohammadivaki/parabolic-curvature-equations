@@ -19,7 +19,7 @@ set_option synthInstance.maxSize 1024
 set_option maxHeartbeats 650000
 
 theorem radial_convergence (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
-    (B : Barriers f a b) (A : Estimates G Ω (fun _ => a)) :
+    (B : Barriers f a b) (Q : MotionControl G Ω a) (A : Estimates G Ω (fun _ => a)) :
     ∃ u v, u 0 = (fun _ => a) ∧ Global G Ω u ∧ Converges u v ∧ Steady G Ω v := by
   have he := E.spectral.parabolic hF E.domain E.smooth
   have hm := ball_mem E.contains B.inner
@@ -34,7 +34,7 @@ theorem radial_convergence (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     ⟨t+1,add_pos_of_nonneg_of_pos ht one_pos,⟨ht,(lt_add_one _).le⟩,
       H _ (add_pos_of_nonneg_of_pos ht one_pos)⟩)
   have hsign : Signed G u := fun x => Or.inr fun t ht =>
-    (flow_sign E hF B (H (t+1) (by positivity)) h₀ (by positivity) x).2 _
+    (flow_sign Q (H (t+1) (by positivity)) h₀ (by positivity) x).2 _
       ⟨ht.le,(lt_add_one _).le⟩
   obtain ⟨s,hsm,hi,hlim,_⟩ := H.smooth_limit D hsign
   obtain ⟨C,hC,hC'⟩ := support_model hsm fun x => E.spectral.strict (hi x)
@@ -47,6 +47,6 @@ theorem radial_convergence (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
       E.spectral.strict ((H _ hT).eqn _ ht' x).1
   choose K heK hK using hall
   exact ⟨u,C.s,h₀,H,hlim,Ray.stationary_from_rays K
-    (fun t ht => (heK t).trans (congrArg u (max_eq_left ht))) hK H E hF B h₀ C hC' hlim hi⟩
+    (fun t ht => (heK t).trans (congrArg u (max_eq_left ht))) hK H E hF B h₀ Q C hC' hlim hi⟩
 
 end ParabolicCurvature.Analysis

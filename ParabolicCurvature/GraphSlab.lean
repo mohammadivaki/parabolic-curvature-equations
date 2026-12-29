@@ -1,5 +1,5 @@
 import ParabolicCurvature.GraphPast
-import ParabolicCurvature.GraphLaw
+import ParabolicCurvature.GraphTimed
 import ParabolicCurvature.GraphCoordinates
 import ParabolicCurvature.OrderedRadii
 
@@ -65,7 +65,7 @@ theorem graph_charts (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
   have hv (x : Cylinder n t) (hx : x ∉ initial) : (c x).Motion (velocity (d x) (k x)) :=
     (P x).motion_law _ E hF h H h₀ ⟨hp x hx,(hi x).2⟩ A (he _) (hs _)
       (hf x) (k x) (hΦ x) (hm x) _
-  obtain ⟨patch,hpatch⟩ := exists_patch B he hs P
+  obtain ⟨patch,hpatch⟩ := exists_patch B he hs P k hm
   let S : MotionCharts n t F := {
     chart := c
     radial := fun x => (P x).radial (B x.1)
@@ -89,11 +89,11 @@ theorem graph_charts (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
       have hh := hpatch x (hp x hx)
       have ht' (z : Cylinder n t) (y : PatchSpace n) :
           ((P z).radial (B z.1)).theta y = 1 := ite_eq_left rfl
-      refine ⟨hh.1.mono fun r hr => ⟨hr.1,?_,hr.2⟩,fun i =>
-        (hh.2 i).mono fun r hr => ⟨hr.1,?_,hr.2⟩⟩ <;> rw [ht',ht']
+      refine ⟨hh.1.mono fun r hr => ⟨hr.2.2.2.2.1,?_,hr.2.2.2.2.2⟩,fun i =>
+        (hh.2 i).mono fun r hr => ⟨hr.2.2.2.2.1,?_,hr.2.2.2.2.2⟩⟩ <;> rw [ht',ht']
   }
   refine ⟨S,⟨fun _ => rfl,fun _ => rfl,fun _ _ _ => rfl,fun _ => rfl,fun _ hx => hx,
-    fun x => (P x).center,?_,?_,?_⟩,fun _ => rfl,hΦ⟩
+    fun x => (P x).center,?_,?_,?_,?_⟩,fun _ => rfl,hΦ⟩
   · intro x
     exact congrArg Prod.fst ((P x).args_center (B x.1))
   · intro x
@@ -102,6 +102,36 @@ theorem graph_charts (E : ExtendedSpeed L F f G Ω) (hF : Assumption31i F)
     change PrincipalRadii _ x.2 (fun i => ((B x.1).radii x.2 i)⁻¹⁻¹)
     simp only [inv_inv,← he x.1]
     exact ⟨hs _ _,(B x.1).principal _⟩
+
+  · have ha : Continuous (fun x => args (S.radial x) (S.chart x).z) := by
+      have hpos : Continuous (position (n:=n)) := by unfold position; fun_prop
+      refine (H'.dataContinuous.fst.snd.fst.prodMk ((hpos.comp H'.dataContinuous).prodMk
+        H'.dataContinuous.fst.fst)).congr ?_
+      intro x
+      exact ((P x).args_center (B x.1)).symm
+    obtain ⟨hvel,hpot⟩ := slab_speed_continuous (φ:=φ) S hF (fun _ => rfl)
+      (fun _ => rfl) (fun _ => rfl) hΦ ha
+    refine ⟨⟨fun x => (P x).clock (B x.1),fun x => x.1,continuous_subtypeVal.comp continuous_fst,
+      fun _ => rfl,hvel,hpot,?_⟩⟩
+    intro x hx
+    have hh := hpatch x (hp x hx)
+    have hspeed (y : PatchSpace n) (hy : y.1 = ((patch x y).1 : ℝ))
+        (hn : (P x).N y = (patch x y).2.val)
+        (hi : (P x).X y = LabelFlow.G u (sliceTime x.1 y.1) ((P x).N y))
+        (hk : (k x).value y = F (S.κ (patch x y))) :
+        velocity (d x) (k x) y = S.speedValue (patch x y) := by
+      have arg := (P x).args_eq (B x.1) _ hn hi
+      rw [sliceTime,ite_eq_right (hp x hx).ne',hy] at arg
+      let z := patch x y
+      have heq : args ((P x).radial (B x.1)) y = args ((P z).radial (B z.1)) (z.1,0) :=
+        arg.trans ((P z).args_center (B z.1)).symm
+      change φ (args ((P x).radial (B x.1)) y) - (k x).Φ ((k x).value y) =
+        φ (args ((P z).radial (B z.1)) (z.1,0)) - (k z).Φ ((k z).value (z.1,0))
+      have hval : (k z).value (z.1,0) = F (S.κ z) := S.value z
+      rw [heq,hΦ,hΦ,hk,hval]
+    exact ⟨hh.1.mono fun _ hr => ⟨hr.1,hspeed _ hr.1 hr.2.1 hr.2.2.1 hr.2.2.2.1⟩,
+      fun i => (hh.2 i).mono fun _ hr =>
+        ⟨hr.1,hspeed _ hr.1 hr.2.1 hr.2.2.1 hr.2.2.2.1⟩⟩
 
 end Analysis
 end ParabolicCurvature
