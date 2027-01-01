@@ -69,13 +69,13 @@ The declarations below belong to the namespace `ParabolicCurvature`.
 
 ### 1. Remark 3.10, p. 11
 
-Put $h=\psi s^{p-1}$. Since
+In the identity for $G_{\theta\theta}-(n-k)G_{\theta}\tan\theta$, the last term should read
 
 $$
-h_\theta+nG\tan\theta-G_\theta=kh\tan\theta,
+-\frac{k+1}{k\psi s^{p-1}}\bigl((\psi s^{p-1})_{\theta}+nG\tan\theta-G_{\theta}\bigr)^2.
 $$
 
-the coefficient of the subtracted square is $(k+1)/(kh)$. The printed denominator is missing the factor $k$. The next display uses the correct factor. The [completion of the square](ParabolicCurvature/LatitudeIntegral.lean#L75) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean#L32) yield the conclusion.
+The following display on p. 11 already includes the missing factor $k$ in the denominator. The [completion of the square](ParabolicCurvature/LatitudeIntegral.lean#L75) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean#L32) yield $G\gt 0$.
 
 ### 2. Theorem 3.16, p. 21
 
