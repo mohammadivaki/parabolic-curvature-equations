@@ -75,7 +75,7 @@ $$
 -\frac{k+1}{k\psi s^{p-1}}\bigl((\psi s^{p-1})_{\theta}+nG\tan\theta-G_{\theta}\bigr)^2.
 $$
 
-The following display on p. 11 already includes the missing factor $k$ in the denominator. The [completion of the square](ParabolicCurvature/LatitudeIntegral.lean#L75) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean#L32) yield $G\gt 0$.
+The following display on p. 11 already includes the missing factor $k$ in the denominator.
 
 ### 2. Theorem 3.16, p. 21
 
