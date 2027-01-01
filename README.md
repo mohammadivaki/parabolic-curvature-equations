@@ -19,8 +19,8 @@ Lean 4 (`v4.37.0`) formalization of *Parabolic approaches to curvature equations
 
 - [**Theorem 3.2**](ParabolicCurvature/EuclideanTheorems.lean#L29) · Global existence, uniqueness and convergence of the flow (3.2) in Euclidean space, [the sphere](ParabolicCurvature/CurvedTheorems.lean#L38), [hyperbolic space](ParabolicCurvature/CurvedTheorems.lean#L60) and [de Sitter space](ParabolicCurvature/CurvedTheorems.lean#L81). The limit is a strictly convex solution of (3.3).
 - [**Corollaries 3.4 and 3.5**](ParabolicCurvature/Corollaries.lean#L47) · Prescribed curvature measures and equations (3.4) and (3.5). [**Corollary 3.6**](ParabolicCurvature/CurvedTheorems.lean#L102) applies the spherical case of Theorem 3.2 to the generalized $L_p$-Minkowski problem.
-- [**Theorem 3.7**](ParabolicCurvature/EuclideanTheorems.lean#L33) and [**Theorem 3.13**](ParabolicCurvature/EuclideanTheorems.lean#L38) · The Euclidean equation $F=s^{1-q}\phi(\nu)$ for $q>2$. Theorem 3.13 allows $F_*$ to be nonzero on the boundary of the positive cone.
-- [**Theorem 3.16**](ParabolicCurvature/DeSitterTheorem.lean#L45) · A strictly convex spacelike solution of $F=cs^{1-q}\phi(\nu)$ in de Sitter space for $q<0$ and some $c>0$.
+- [**Theorem 3.7**](ParabolicCurvature/EuclideanTheorems.lean#L33) and [**Theorem 3.13**](ParabolicCurvature/EuclideanTheorems.lean#L38) · The Euclidean equation $F=s^{1-q}\phi(\nu)$ for $q\gt 2$. Theorem 3.13 allows $F_{\ast}$ to be nonzero on the boundary of the positive cone.
+- [**Theorem 3.16**](ParabolicCurvature/DeSitterTheorem.lean#L45) · A strictly convex spacelike solution of $F=cs^{1-q}\phi(\nu)$ in de Sitter space for $q\lt 0$ and some $c\gt 0$.
 
 [ParabolicCurvature.lean](ParabolicCurvature.lean) imports the project. The [project metadata](formalization.yaml) lists the main declarations. The [proof guide](PROOFS.md) follows the arguments in Sections 3–5.
 
@@ -36,7 +36,7 @@ The declarations below belong to the namespace `ParabolicCurvature`.
 - [Assumption 3.1(i)–(ii)](ParabolicCurvature/StructureDefs.lean#L21) and [Assumption 3.1(iii)–(iv)](ParabolicCurvature/CurvatureDeSitter.lean#L17) · The hypotheses on $F$ in each ambient space.
 - **Theorem 3.2** · [`theorem_3_2_euclidean`](ParabolicCurvature/EuclideanTheorems.lean#L29), [`theorem_3_2_sphere`](ParabolicCurvature/CurvedTheorems.lean#L38), [`theorem_3_2_hyperbolic`](ParabolicCurvature/CurvedTheorems.lean#L60) and [`theorem_3_2_deSitter`](ParabolicCurvature/CurvedTheorems.lean#L81).
 - [Corollary 3.4](ParabolicCurvature/Corollaries.lean#L47) and Corollary 3.5 · The prescribed curvature measure problem, [equation (3.4)](ParabolicCurvature/Corollaries.lean#L89) and [equation (3.5)](ParabolicCurvature/Corollaries.lean#L97).
-- [Corollary 3.6](ParabolicCurvature/CurvedTheorems.lean#L102) · The [choice of the two barriers](ParabolicCurvature/Spherical.lean#L23) for $q>2$.
+- [Corollary 3.6](ParabolicCurvature/CurvedTheorems.lean#L102) · The [choice of the two barriers](ParabolicCurvature/Spherical.lean#L23) for $q\gt 2$.
 - [Theorem 3.7](ParabolicCurvature/EuclideanTheorems.lean#L33) and [Theorem 3.13](ParabolicCurvature/EuclideanTheorems.lean#L38) · The direct flow under Assumption 3.1 and the two alternatives under [Assumption 3.9](ParabolicCurvature/DirectStructure.lean#L16).
 - [Remark 3.10](ParabolicCurvature/Latitude.lean#L37) · The rotational equation, [Firey’s integral identity](ParabolicCurvature/LatitudeFirey.lean) and strict positivity for $p\geq 1$.
 - [Lemma 3.14](ParabolicCurvature/Quotient.lean#L87) and [Remark 3.15](ParabolicCurvature/Direct.lean#L57) · The [estimate for the contraction](ParabolicCurvature/Quotient.lean#L78) yields $\gamma=\ell-k+1$ for curvature quotients, including $\ell=n$.
@@ -69,11 +69,17 @@ The declarations below belong to the namespace `ParabolicCurvature`.
 
 ### 1. Remark 3.10, p. 11
 
-Put $h=\psi s^{p-1}$. Since $h_\theta+nG\tan\theta-G_\theta=kh\tan\theta$, the coefficient of the subtracted square is $(k+1)/(kh)$. The printed denominator is missing the factor $k$. The next display uses the correct factor. The [completion of the square](ParabolicCurvature/LatitudeIntegral.lean#L75) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean#L32) yield the conclusion.
+Put $h=\psi s^{p-1}$. Since
+
+$$
+h_\theta+nG\tan\theta-G_\theta=kh\tan\theta,
+$$
+
+the coefficient of the subtracted square is $(k+1)/(kh)$. The printed denominator is missing the factor $k$. The next display uses the correct factor. The [completion of the square](ParabolicCurvature/LatitudeIntegral.lean#L75) and the [strong minimum principle](ParabolicCurvature/LatitudeMinimum.lean#L32) yield the conclusion.
 
 ### 2. Theorem 3.16, p. 21
 
-In (5.7) write $F\geq f\geq c_0>0$. The constant $c_0$ need not equal the multiplier $c$ in $f=cs^{1-q}\phi(\nu)$. The [lower bound](ParabolicCurvature/DeSitterPowerData.lean#L95) follows from positivity on the compact set of arguments given by Lemma 5.1.
+In (5.7) write $F\geq f\geq c_0\gt 0$. The constant $c_0$ need not equal the multiplier $c$ in $f=cs^{1-q}\phi(\nu)$. The [lower bound](ParabolicCurvature/DeSitterPowerData.lean#L95) follows from positivity on the compact set of arguments given by Lemma 5.1.
 
 ## Build and Verification
 
