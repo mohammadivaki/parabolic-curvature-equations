@@ -79,7 +79,7 @@ The following display on p. 11 already includes the missing factor $k$ in the de
 
 ### 2. Theorem 3.16, p. 21
 
-In (5.7), Lean uses the constant $\ell$ instead of $c$ to distinguish the [uniform lower bound](ParabolicCurvature/DeSitterPowerData.lean#L177-L184) for $f$ from the multiplier $c$ in $f=cs^{1-q}\varphi(\nu)$.
+In (5.7), Lean uses the constant $\ell$ instead of $c$ to distinguish the [uniform lower bound](ParabolicCurvature/DeSitterPowerData.lean#L177-L184) for $f$ from the multiplier $c$ chosen at the beginning of the proof of Theorem 3.16.
 
 ## Build and Verification
 
